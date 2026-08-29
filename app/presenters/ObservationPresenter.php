@@ -596,9 +596,14 @@ class ObservationPresenter extends BasePresenter {
     public function commentFormSucceeded($form) {
         $values = $form->getValues();
         $observationId = $this->getParameter('observationId');
+        $observation = $this->database->table('observations')->get($observationId);
+        if (!$observation) {
+            $this->error('Pozorování nebylo nalezeno.');
+        }
 
         $this->database->table('comments')->insert(array(
             'observation_id' => $observationId,
+            'location_id' => $observation->location_id,
             'name' => $values->name,
             'content' => $values->content,
         ));
