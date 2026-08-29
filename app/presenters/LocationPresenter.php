@@ -77,7 +77,7 @@ class LocationPresenter extends BasePresenter {
             foreach ($phosel as $photos) {
                 
                 $img[] = array(
-                    'fotky' => Image::fromFile('http://skyquality.cz/www/images/photos/' . $photos->photo)->resize(600, NULL),
+                    'fotky' => Image::fromFile(WWW_DIR . '/images/photos/' . basename((string) $photos->photo))->resize(600, NULL),
                     'popisky' => ($photos->info)
                     );
             }
