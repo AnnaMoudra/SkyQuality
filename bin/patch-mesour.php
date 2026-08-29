@@ -22,6 +22,8 @@ $replacements = [
 		['protected function createTemplate($class = NULL) {', 'protected function createTemplate(?string $class = NULL): \\Nette\\Application\\UI\\Template {'],
 		["\t * @persistent Array\n", ''],
 		['public function __construct(IContainer $parent = NULL, $name = NULL)', 'public function __construct(?IContainer $parent = NULL, $name = NULL)'],
+		['$session[\'settings\'] = $settings;', "\$session['settings'] = \$this->settings = \$settings;"],
+		["\t\t\t\t\$params['settings'][\$key] = \$val;", "\t\t\t\t\$params['settings'][\$key] = \$val;\n\t\t\t\t\$this->settings[\$key] = \$val;"],
 		['$parent->addComponent($this, $name);', "\$parent->addComponent(\$this, \$name);\n\t\t\t\$this->presenter = \$this->lookup('Nette\\\\Application\\\\UI\\\\Presenter');"],
 		['$this->grid_name = str_replace(\':\', \'-\', $this->presenter->getName() . $this->name);', '$this->grid_name = str_replace(\':\', \'-\', $this->getPresenter()->getName() . $this->name);'],
 	],
@@ -129,6 +131,7 @@ $replacements = [
 	],
 	'DataSources/NetteDbDataSource.php' => [
 		['public function __construct(Selection $nette_table, Context $context = NULL)', 'public function __construct(Selection $nette_table, ?Context $context = NULL)'],
+		['return $this->nette_table->order($row . \' \' . $sorting);', "\$this->nette_table->getSqlBuilder()->setOrder([\$row . ' ' . strtoupper(\$sorting)], []);\n\t\treturn \$this;"],
 		["case 'equal_to';", "case 'equal_to':"],
 		["case 'not_equal_to';", "case 'not_equal_to':"],
 		["case 'bigger';", "case 'bigger':"],
