@@ -7,10 +7,9 @@ use Nette,
 use App\Model\UserManager;
 use Nette\Database\Table\Selection;
 use Nette\Forms\Form;
-use Nette\Utils\Strings;
 use Nette\Utils\Html;
 use Nette\Mail\Message;
-use Nette\Mail\SendmailMailer;
+use Nette\Mail\Mailer;
 use Nette\Security\Passwords;
 
 /**
@@ -22,15 +21,19 @@ class PasswordPresenter extends BasePresenter {
 
     private $database;
     private $userManager;
+    private $passwords;
+    private $mailer;
 
     /**
      * @description Vytváří připojení k databázi a propojení se službou UserManager.
      * @param Spojení vytvořené v config.neon
      * @param Služba definovaná v config.neon
      */
-    public function __construct(Nette\Database\Context $database, \App\Model\UserManager $userManager) {
+    public function __construct(Nette\Database\Context $database, \App\Model\UserManager $userManager, Passwords $passwords, Mailer $mailer) {
         $this->database = $database;
         $this->userManager = $userManager;
+        $this->passwords = $passwords;
+        $this->mailer = $mailer;
     }
 
     /**
@@ -41,6 +44,7 @@ class PasswordPresenter extends BasePresenter {
      */
     protected function createComponentGetNewpassForm() {
         $form = new Nette\Application\UI\Form;
+        $form->addProtection('Platnost formuláře vypršela, odešlete ho prosím znovu.');
 
         $form->addText('email', '')
                 ->setType('email')
@@ -48,10 +52,10 @@ class PasswordPresenter extends BasePresenter {
                 ->setRequired('Zadejte email')
                 ->addRule(Form::EMAIL, 'Zadaná adresa není platná.');
        
-        $form->addHidden('newpass', Strings::random(10)); //vytvoří náhodný string pro ověření uživatele při změně hesla
+        $form->addHidden('newpass', bin2hex(random_bytes(5))); //vytvoří náhodný string pro ověření uživatele při změně hesla
 
         $form->addSubmit('send', 'Poslat odkaz pro změnu hesla');
-        $form->onSuccess[] = $this->getNewpassFormSucceeded;
+        $form->onSuccess[] = [$this, 'getNewpassFormSucceeded'];
         return $form;
     }
 
@@ -80,8 +84,7 @@ class PasswordPresenter extends BasePresenter {
         $template->values = $values; //email a newpass řetězec
 
         $message->setHtmlBody($template);
-        $mailer = new SendmailMailer;
-        $mailer->send($message);
+        $this->mailer->send($message);
 
         $this->flashMessage('Na zadanou emailovou adresu Vám přijde odkaz ke změně hesla.', 'success');
         $this->redirect('Homepage:');
@@ -95,6 +98,7 @@ class PasswordPresenter extends BasePresenter {
      */
     protected function createComponentChangePasswordForm() {
         $form = new Nette\Application\UI\Form;
+        $form->addProtection('Platnost formuláře vypršela, odešlete ho prosím znovu.');
 
         $form->addPassword('password1', 'Heslo')
                 ->setRequired('Zadejte nové heslo.')
@@ -108,7 +112,7 @@ class PasswordPresenter extends BasePresenter {
 
         $form->addSubmit('send', 'Změnit heslo');
 
-        $form->onSuccess[] = $this->changePasswordFormSucceeded;
+        $form->onSuccess[] = [$this, 'changePasswordFormSucceeded'];
 
         return $form;
     }
@@ -123,15 +127,17 @@ class PasswordPresenter extends BasePresenter {
         $values = $form->getValues();
         $newpass = $values['newpass'];
         $user = $this->database->table('users')->where('newpass', $newpass)->fetch(); // získá správného uživatele
-        if ($newpass === $user->newpass) {
+        if ($user && $newpass === $user->newpass) {
             $row = $this->database->table('users')->where('newpass', $user->newpass)->fetch();
 
             if (!$row) {
                 throw new Nette\Security\AuthenticationException('Such user was not found in the database', self::IDENTITY_NOT_FOUND);
             } else {
-                $newpassword = Passwords::hash($values['password1']);
+                $newpassword = $this->passwords->hash($values['password1']);
                 $row->update(array('password' => $newpassword));
-                $row->update(array('newpass' => NULL));
+                // The legacy schema declares users.newpass as NOT NULL.
+                // An empty token is the schema-compatible equivalent of a used token.
+                $row->update(array('newpass' => ''));
                 $this->flashMessage('Vaše heslo bylo změněno. Nyní se můžete přihlásit.', 'success');
                 $this->redirect('Sign:in');
             }

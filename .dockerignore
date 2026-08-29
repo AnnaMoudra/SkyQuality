@@ -1,0 +1,9 @@
+.git
+.idea
+vendor
+temp
+log
+app/config/config.local.neon
+*.sql
+*.sql.gz
+migration_backup_before_php8.sql

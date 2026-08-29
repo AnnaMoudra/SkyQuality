@@ -1,0 +1,31 @@
+services:
+  db:
+    image: mariadb:11
+    environment:
+      MARIADB_DATABASE: d62173_skyqual
+      MARIADB_USER: skyquality
+      MARIADB_PASSWORD: skyquality
+      MARIADB_ROOT_PASSWORD: skyquality-root
+    volumes:
+      - skyquality-db:/var/lib/mysql
+      # Override SKYQUALITY_DUMP when the original dump file is available.
+      - ./${SKYQUALITY_DUMP:-migration_backup_before_php8.sql}:/tmp/skyquality-dump.sql:ro
+      - ./bin/import-dump.sh:/docker-entrypoint-initdb.d/01-import-dump.sh:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build: .
+    environment:
+      SKYQUALITY_DOCKER: '1'
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - '8000:8000'
+
+volumes:
+  skyquality-db:

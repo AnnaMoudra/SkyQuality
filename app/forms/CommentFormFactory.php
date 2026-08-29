@@ -10,6 +10,7 @@ class CommentFormFactory
     public function create()
     {
         $form = new Form;
+        $form->addProtection('Platnost formuláře vypršela, odešlete ho prosím znovu.');
       
         $form->addText('name', 'Jméno:')
             ->setRequired();

@@ -4,7 +4,6 @@ namespace App;
 
 use Nette,
 	Nette\Application\Routers\RouteList,
-	Nette\Application\Routers\Route,
 	Nette\Application\Routers\SimpleRouter;
 
 
@@ -15,12 +14,12 @@ class RouterFactory
 {
 
 	/**
-	 * @return \Nette\Application\IRouter
+	 * @return \Nette\Routing\Router
 	 */
-	public function createRouter()
+	public function createRouter(): \Nette\Routing\Router
 	{
 		$router = new RouteList();
-		$router[] = new Route('<presenter>/<action>[/<id>]', 'Homepage:default');
+		$router->addRoute('<presenter>/<action>[/<id>]', 'Homepage:default');
 		return $router;
 	}
 

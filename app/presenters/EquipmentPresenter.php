@@ -51,7 +51,7 @@ class EquipmentPresenter extends BasePresenter {
         $grid->setDataSource($source);
         $grid->setDefaultOrder('date', 'DESC');
         $grid->addDate('date', 'Datum a čas (UTC)')
-                ->setFormat('d. m. Y —&\nb\sp;H:i')
+                ->setFormat('d. m. Y — H:i')
                 ->setOrdering(TRUE);
         $grid->addText('name', 'Lokalita');
         $grid->addNumber('sqmavg', 'Jas')->setDecimals(2)->setAttribute('class', 'data-grid__sqm');
@@ -105,7 +105,7 @@ class EquipmentPresenter extends BasePresenter {
         if ($selection->count('*') > 20) {
             $grid->enablePager(20);
         }
-        $grid->enableExport($this->context->parameters['wwwDir'] . '/../temp/cache');
+                        $grid->enableExport(WWW_DIR . '/../temp/cache');
 
         return $grid;
     }

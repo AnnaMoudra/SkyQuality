@@ -16,6 +16,7 @@ abstract class BasePresenter extends Nette\Application\UI\Presenter
    * @var Nette\Database\Context
    */
   private $database;
+  private $session;
 
   /**
    * @param Nette\Database\Context
@@ -23,6 +24,11 @@ abstract class BasePresenter extends Nette\Application\UI\Presenter
   public function injectDatabase(Nette\Database\Context $context)
   {
     $this->database = $context;
+  }
+
+  public function injectSession(Nette\Http\Session $session)
+  {
+    $this->session = $session;
   }
   
     /**
@@ -34,6 +40,7 @@ abstract class BasePresenter extends Nette\Application\UI\Presenter
      */
    protected function beforeRender(){
 	   parent::beforeRender();
+	   $this->session->start();
 	   $this->template->location = $this->database->table('location')->count('*');
 	   $this->template->sqm = $this->database->table('sqm')->count('*');
 	   $this->template->obscount = $this->database->table('observations')->count('*');
@@ -41,7 +48,6 @@ abstract class BasePresenter extends Nette\Application\UI\Presenter
     }
 
 }
-
 
 
 

@@ -10,6 +10,7 @@ class EquipmentFormFactory
     public function create()
     {
         $form = new Form;
+        $form->addProtection('Platnost formuláře vypršela, odešlete ho prosím znovu.');
       
 	$form->addText('name', 'Název:')->setRequired();
 	$form->addSelect('type','Typ:', array('SQM','SQM-L'))->setRequired();

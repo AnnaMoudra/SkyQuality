@@ -38,7 +38,7 @@
         <tbody class="table__body">
             <div n:foreach="$tabobservation as $observation">
                 <tr class="table__row" onclick="window.location.href={link Observation:show $observation->id}">
-                    <td>{$observation->date|date:'d. m. Y —;H:i'|replace:';':"\xc2\xa0"}</td>
+                    <td>{$observation->date|date:'d. m. Y —;H:i'|replace: ';', "\xc2\xa0"}</td>
                     <td>{$observation->location['name']}</td>
                     <td class="table__brightness">{$observation->sqmavg|number:2}</td>                   
                     <td>{$observation->observer}</td>  

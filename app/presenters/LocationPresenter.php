@@ -7,7 +7,7 @@ use Nette,
 use Exception;
 use Nette\Security\Permission;
 use Nette\Forms\Form;
-use Nette\Image;
+use Nette\Utils\Image;
 use Mesour\DataGrid,
     Mesour\DataGrid\Grid,
     Mesour\DataGrid\Extensions\Pager,
@@ -154,7 +154,7 @@ class LocationPresenter extends BasePresenter {
         $grid->setLocale('cs');
         $grid->setDataSource($source);
         $grid->addDate('date', 'Datum a čas (UTC)')
-                ->setFormat('d. m. Y —&\nb\sp;H:i')
+                ->setFormat('d. m. Y — H:i')
                 ->setOrdering(TRUE);
         $grid->addNumber('sqmavg', 'Jas')->setDecimals(2)->setAttribute('class', 'data-grid__sqm');
         $grid->addText('observer', 'Pozorovatel');
@@ -199,7 +199,7 @@ class LocationPresenter extends BasePresenter {
         if ($selection->count('*') > 10) {
             $grid->enablePager(10);
         }
-        $grid->enableExport($this->context->parameters['wwwDir'] . '/../temp/cache');
+                        $grid->enableExport(WWW_DIR . '/../temp/cache');
         $actions = $grid->addActions('');
         $actions->addButton()
                 ->setType('btn-primary')

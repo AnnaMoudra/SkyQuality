@@ -1,10 +1,11 @@
 parameters:
-
-
-nette:
         database:
-                dsn: 'mysql:host=127.0.0.1;dbname=d62173_skyqual'
-                user: 'root'
-                password:
-                options:
-                  lazy: yes
+                host: 127.0.0.1
+                name: d62173_skyqual
+
+database:
+        dsn: 'mysql:host=%database.host%;dbname=%database.name%'
+        user: 'root'
+        password: ''
+        options:
+          lazy: yes

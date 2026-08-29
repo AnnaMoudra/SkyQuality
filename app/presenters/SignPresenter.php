@@ -32,6 +32,7 @@ class SignPresenter extends BasePresenter {
      */
     protected function createComponentSignInForm() {
         $form = new Nette\Application\UI\Form;
+        $form->addProtection('Platnost formuláře vypršela, odešlete ho prosím znovu.');
         $form->addText('username', 'Uživatelské jméno')
                 ->setRequired('Prosím vyplňte své uživatelské jméno.');
 
@@ -44,7 +45,7 @@ class SignPresenter extends BasePresenter {
                 ->setAttribute('id', 'signinsubmit');
         
 
-        $form->onSuccess[] = $this->signInFormSucceeded;
+        $form->onSuccess[] = [$this, 'signInFormSucceeded'];
         return $form;
     }
 

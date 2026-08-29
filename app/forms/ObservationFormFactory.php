@@ -6,16 +6,8 @@ use Nette\Forms\Container,
     Nette\Application\UI\Form,
     Nette\Database\Table\Selection,
     Nette\Forms\IControl;
-use Nextras\Forms\Controls;
 use Nette\Utils\Arrays;
 use Nette\Utils\Html;
-
-Container::extensionMethod('addDatePicker', function (Container $container, $name, $label = NULL) {
-    return $container[$name] = new Nextras\Forms\Controls\DatePicker($label);
-});
-Container::extensionMethod('addDateTimePicker', function (Container $container, $name, $label = NULL) {
-    return $container[$name] = new Nextras\Forms\Controls\DateTimePicker($label);
-});
 
 class ObservationFormFactory extends \Nette\Application\UI\Form {
 
@@ -41,6 +33,7 @@ class ObservationFormFactory extends \Nette\Application\UI\Form {
 
     public function create() {
         $form = new Form;
+        $form->addProtection('Platnost formuláře vypršela, odešlete ho prosím znovu.');
         // Příprava hodnot pro jednotlivá políčka
         // lokality
         $locationsarr = $this->database->table('location')->order('name ASC')->group('location.id')->having('COUNT(:observation.id) > 0')->fetchPairs('id', 'name');
@@ -61,7 +54,7 @@ class ObservationFormFactory extends \Nette\Application\UI\Form {
         // Zakladni info
         $form->addGroup('Základní informace');
         $observationContainer = $form->addContainer('observation');
-        $observationContainer->addDateTimePicker('date', 'Čas a datum měření (UTC)')
+        $observationContainer->addDateTime('date', 'Čas a datum měření (UTC)')
                 ->setRequired();
 
         $observationContainer->addText('observer', 'Pozorovatel')
@@ -194,14 +187,14 @@ class ObservationFormFactory extends \Nette\Application\UI\Form {
 
             $sqm->addSubmit("removeMultisqm", "Odebrat měření")
                     ->setAttribute('class', 'button')
-                    ->setValidationScope(FALSE)
+                    ->setValidationScope(null)
                     ->addRemoveOnClick();
         }, 1);
 
         //Přidat další SQM měření
         $multisqm->addSubmit('add', 'Další měření')
                 ->setAttribute('class', 'button')
-                ->setValidationScope(FALSE)
+                ->setValidationScope(null)
                 ->addCreateOnClick()
                 ->setOption('description', 'Nejprve vyplňte všechna povinná pole.');
 

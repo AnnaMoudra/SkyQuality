@@ -1,5 +1,12 @@
 www/images/*
 app/config/*
+!app/config/config.docker.neon
+
+# Local development files and generated dependencies
+/.idea/
+/temp/
+/vendor/
+/log/
 
 
 
