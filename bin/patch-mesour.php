@@ -119,6 +119,10 @@ $replacements = [
 	],
 	'Extensions/Export.php' => [
 		['if (is_file($this->file_path)) {', 'if ($this->file_path !== NULL && is_file($this->file_path)) {'],
+		['fputcsv($file, $header_arr, $this->delimiter);', 'fputcsv($file, $header_arr, $this->delimiter, chr(34), chr(92));'],
+		['fputcsv($file, $line_data, $this->delimiter);', 'fputcsv($file, $line_data, $this->delimiter, chr(34), chr(92));'],
+		['strip_tags($column->getBodyContent($data, TRUE))', 'strip_tags((string) $column->getBodyContent($data, TRUE))'],
+		['strip_tags($this->fixVariable($data[$column_name]))', 'strip_tags((string) $this->fixVariable($data[$column_name]))'],
 	],
 	'Extensions/templates/Pager/PagerAdvanced.latte' => [
 		['{form pageForm class => "form-pager"}', '{form pageForm, class => "form-pager"}'],
