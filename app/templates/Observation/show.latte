@@ -126,7 +126,8 @@
                   </div>
                 </a>
                 {if $user->id == $observation->user_id} 
-                  <a href="{link Observation:erasePhoto $imgl[$i]['id'], $observation->id}">Smazat</a>
+                  <a href="{link Observation:erasePhoto $imgl[$i]['id'], $observation->id}"
+                     onclick="return confirm('Opravdu chcete tuto fotografii smazat?');">Smazat</a>
                 {/if}
               </div>
           	{/for}
