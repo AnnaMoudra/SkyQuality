@@ -7,7 +7,7 @@
             <a n:href="edit $observation->id" class="
     button">Editovat pozorování</a> &nbsp;
             <a n:href="delete $observation->id" class="
-    button">Smazat pozorování</a>
+    button" onclick="return confirm('Opravdu chcete toto pozorování smazat?');">Smazat pozorování</a>
         {/if}
     </div>
     <div class="cistic">
