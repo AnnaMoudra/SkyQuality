@@ -47,8 +47,25 @@ abstract class BasePresenter extends Nette\Application\UI\Presenter
      $this->template->photos = $this->database->table('photos')->count('*'); 	
     }
 
-}
+    /**
+     * Returns the current account name or redirects guests to sign in.
+     */
+    protected function requireCurrentUserName(): string
+    {
+      if (!$this->getUser()->isLoggedIn()) {
+        $this->redirect('Sign:in');
+      }
 
+      $user = $this->database->table('users')->get($this->getUser()->getId());
+      if (!$user) {
+        $this->getUser()->logout(clearIdentity: true);
+        $this->redirect('Sign:in');
+      }
+
+      return (string) $user->name;
+    }
+
+}
 
 
 

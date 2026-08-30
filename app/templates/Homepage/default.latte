@@ -88,7 +88,11 @@
         </span>
         •
         <span class="comment__obs">
-            <a n:href="Observation:show $comment->observation->id">Měření z lokality <strong>{$comment->observation->location->name}</strong></a>
+            {if $comment->observation_id}
+                <a n:href="Observation:show $comment->observation->id">Měření z lokality <strong>{$comment->observation->location->name}</strong></a>
+            {else}
+                <a n:href="Location:show $comment->location->id">Lokalita <strong>{$comment->location->name}</strong></a>
+            {/if}
         </span>
       </p>
       <div class="comment__content">{$comment->content}</div>

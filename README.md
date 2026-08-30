@@ -29,6 +29,7 @@ Aplikace po migraci používá PHP 8.5, MariaDB/MySQL a Nette 3.3.
 
    ```bash
    mariadb -u skyquality -p < skyquality_db_28_08_26.sql
+   mariadb -u skyquality -p d62173_skyqual < database/migrations/20260830_allow_location_comments.sql
    ```
 
 4. Vytvořte lokální konfiguraci `app/config/config.local.neon` s přihlašovacími údaji k databázi. Tento soubor je ignorovaný Gitem.
@@ -55,6 +56,7 @@ docker compose up --build
 ```
 
 Compose standardně importuje `migration_backup_before_php8.sql`. Pokud máte skutečný dump v souboru `skyquality_db_28_08_26.sql`, spusťte `SKYQUALITY_DUMP=skyquality_db_28_08_26.sql docker compose up --build`. Importní wrapper automaticky přeskočí pouze duplicitní `CREATE DATABASE` příkaz z legacy phpMyAdmin dumpu.
+Při inicializaci nového databázového volume se po dumpu automaticky aplikují také SQL soubory z `database/migrations/`. U existujícího volume je spusťte ručně podle postupu v deployment checklistu.
 
 ## Screenshoty
 Homepage

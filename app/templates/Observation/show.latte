@@ -112,11 +112,11 @@
         </script>
         {/block}
 
-        {if $observation->related('photos')->count('*') > 0}
+        {if count($imgl) > 0}
 	        <h3 class="h3">Fotky</h3>
 	        <div class="container photos" align="center">
             <div class="row--photos">
-            {for $i = 0; $i < $phosel->count('*'); $i++}
+            {for $i = 0; $i < count($imgl); $i++}
               <div class="col--photos">
                 <a class="fancybox" rel="group" 
                    href='{$imgl[$i]['fotky']|dataStream}' 
@@ -153,9 +153,12 @@
 
 
     <div class="comments">
-        <h3>Vložte komentář</h3>
-
-        <div class="comments__form">{control commentForm}</div>
+        {if $user->loggedIn}
+            <h3>Vložte komentář</h3>
+            <div class="comments__form">{control commentForm}</div>
+        {else}
+            <p><a n:href="Sign:in">Přihlaste se</a>, chcete-li vložit komentář.</p>
+        {/if}
 
         {foreach $comments as $comment}
             <div class="comment">

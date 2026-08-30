@@ -67,6 +67,7 @@ class LocationPresenter extends BasePresenter {
         $this->template->comments = $location->related('comment')->order('created_at');
         $phosel = $this->database->table('photos')->where('location.id', $locationId);
         $this->template->phosel = $phosel;
+        $img = [];
         $username = $this->database->table('users')
                         ->where('id', $location->user_id)->fetch('name');
         $this->template->username = $username->name;
@@ -75,17 +76,22 @@ class LocationPresenter extends BasePresenter {
 
         if ($phosel->count() > 0) {
             foreach ($phosel as $photos) {
-                
-                $img[] = array(
-                    'fotky' => Image::fromFile(WWW_DIR . '/images/photos/' . basename((string) $photos->photo))->resize(600, NULL),
-                    'popisky' => ($photos->info)
+                $path = WWW_DIR . '/images/photos/' . basename((string) $photos->photo);
+                if (!is_file($path)) {
+                    continue;
+                }
+
+                try {
+                    $img[] = array(
+                        'fotky' => Image::fromFile($path)->resize(600, NULL),
+                        'popisky' => ($photos->info)
                     );
+                } catch (Nette\Utils\UnknownImageFileException) {
+                    continue;
+                }
             }
-            $this->template->img = $img;
-            
-                    
-            //$this->template->popis = $popis;
         }
+        $this->template->img = $img;
 
         //Počítá průměrné hodnoty SQM a Bortle
         $observation = $this->database->table('observations')
@@ -219,7 +225,7 @@ class LocationPresenter extends BasePresenter {
      * @return form CommentForm
      */
     protected function createComponentCommentForm() {
-        $form = (new \CommentFormFactory())->create(); //formulář je ve složce app/forms
+        $form = (new \CommentFormFactory())->create($this->requireCurrentUserName()); //formulář je ve složce app/forms
         $form->onSuccess[] = array($this, 'commentFormSucceeded');
         return $form;
     }
@@ -233,10 +239,14 @@ class LocationPresenter extends BasePresenter {
     public function commentFormSucceeded($form) {
         $values = $form->getValues();
         $locationId = $this->getParameter('locationId');
+        $location = $this->database->table('location')->get($locationId);
+        if (!$location) {
+            $this->error('Lokalita nebyla nalezena.');
+        }
 
         $this->database->table('comments')->insert(array(
             'location_id' => $locationId,
-            'name' => $values->name,
+            'name' => $this->requireCurrentUserName(),
             'content' => $values->content,
         ));
 

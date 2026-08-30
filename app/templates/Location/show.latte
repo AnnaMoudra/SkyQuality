@@ -69,11 +69,11 @@
             </script>
             {/block}
 
-            {if $phosel->count('*') > 0}
+            {if count($img) > 0}
                 <h3>Fotky</h3>
                 <div class="container photos" align="center">
                   <div class="row--photos">
-                  {for $i = 0; $i < $phosel->count('*'); $i++}
+                  {for $i = 0; $i < count($img); $i++}
                     <div class="col--photos">
                       <a class="fancybox" rel="group" 
                          href='{$img[$i]['fotky']|dataStream}' title='{$img[$i]['popisky']}'>
@@ -116,8 +116,12 @@
 
         </div>
         <div class="comments">
-            <h3>Vložte komentář</h3>
-            <div class="comments__form">{control commentForm}</div>
+            {if $user->loggedIn}
+                <h3>Vložte komentář</h3>
+                <div class="comments__form">{control commentForm}</div>
+            {else}
+                <p><a n:href="Sign:in">Přihlaste se</a>, chcete-li vložit komentář.</p>
+            {/if}
 
             {foreach $comments as $comment}
                 <div class="comment">
@@ -130,7 +134,11 @@
                         </span>
                         •
                         <span class="comment__obs">
-                            <a n:href="Observation:show $comment->observation->id">Pozorování z {$comment->observation->date|date:'d.m.Y'}</a>
+                            {if $comment->observation_id}
+                                <a n:href="Observation:show $comment->observation->id">Pozorování z {$comment->observation->date|date:'d.m.Y'}</a>
+                            {else}
+                                Komentář k lokalitě
+                            {/if}
                         </span>
                     </p>
                     <div class="comment__content">{$comment->content}</div>

@@ -39,6 +39,8 @@ app/config/*
 *.log
 *.sql
 *.sqlite
+!database/migrations/
+!database/migrations/*.sql
 
 # OS generated files #
 ######################

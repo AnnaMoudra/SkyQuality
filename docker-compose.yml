@@ -10,6 +10,7 @@ services:
       - skyquality-db:/var/lib/mysql
       # Override SKYQUALITY_DUMP when the original dump file is available.
       - ./${SKYQUALITY_DUMP:-migration_backup_before_php8.sql}:/tmp/skyquality-dump.sql:ro
+      - ./database/migrations:/tmp/skyquality-migrations:ro
       - ./bin/import-dump.sh:/docker-entrypoint-initdb.d/01-import-dump.sh:ro
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]

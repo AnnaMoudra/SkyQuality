@@ -50,18 +50,28 @@ class ObservationPresenter extends BasePresenter {
         $this->template->sqm = $observation->related('sqm')->order('height DESC')->order('azimute ASC');
         $this->template->sqmcount = $observation->location->related('observations')->where('sqmavg')->count('*');
         $this->template->phosel = $phosel;
+        $imgl = [];
 
 
         if ($phosel->count() > 0) {
             foreach ($phosel as $photos) {
-                $imgl[] = array(
-                    'fotky' => Image::fromFile(WWW_DIR . '/images/photos/' . basename((string) $photos->photo))->resize(1280, NULL, Image::SHRINK_ONLY),
-                    'popisky' => ($photos->info),
-                    'id' => ($photos->id)
-                );
+                $path = WWW_DIR . '/images/photos/' . basename((string) $photos->photo);
+                if (!is_file($path)) {
+                    continue;
+                }
+
+                try {
+                    $imgl[] = array(
+                        'fotky' => Image::fromFile($path)->resize(1280, NULL, Image::SHRINK_ONLY),
+                        'popisky' => ($photos->info),
+                        'id' => ($photos->id)
+                    );
+                } catch (Nette\Utils\UnknownImageFileException) {
+                    continue;
+                }
             }
-            $this->template->imgl = $imgl;
         }
+        $this->template->imgl = $imgl;
 
         // Připravuje data pro graf
         $locationId = $observation->location_id;
@@ -582,7 +592,7 @@ class ObservationPresenter extends BasePresenter {
      * @memberOf ObservationPresenter. 
      */
     protected function createComponentCommentForm() {
-        $form = (new \CommentFormFactory())->create(); // vytvoří formulář ze složky app/forms
+        $form = (new \CommentFormFactory())->create($this->requireCurrentUserName()); // vytvoří formulář ze složky app/forms
         $form->onSuccess[] = array($this, 'commentFormSucceeded');
         return $form;
     }
@@ -604,7 +614,7 @@ class ObservationPresenter extends BasePresenter {
         $this->database->table('comments')->insert(array(
             'observation_id' => $observationId,
             'location_id' => $observation->location_id,
-            'name' => $values->name,
+            'name' => $this->requireCurrentUserName(),
             'content' => $values->content,
         ));
 

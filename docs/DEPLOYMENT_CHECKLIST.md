@@ -9,6 +9,17 @@
 - Vytvořit databázový dump a ověřit jeho hash.
 - Zkontrolovat volné místo pro `temp/`, `log/` a exporty datagridu.
 
+## Databázová migrace komentářů k lokalitám
+
+Před nasazením změny vytvořit a ověřit aktuální zálohu databáze. Referenční záloha `migration_backup_before_php8.sql` zůstává beze změn a její ověřený SHA-256 je `1ee947941a40a7c37ce93a9e6b63ae781b93b603bf9556e73f272abf28eadcaf`.
+
+1. Vytvořit nový dump nasazované databáze pomocí `mariadb-dump` a zaznamenat jeho SHA-256.
+2. Aplikovat `database/migrations/20260830_allow_location_comments.sql`.
+3. Ověřit v `information_schema.columns`, že `comments.observation_id` má `IS_NULLABLE = 'YES'`.
+4. V izolované databázi ověřit komentář k lokalitě i komentář k pozorování pod přihlášeným účtem.
+
+Rollback aplikace a databáze provést obnovením nového dumpu z kroku 1. Pokud je nutné vrátit pouze sloupec na `NOT NULL`, musí být před `ALTER TABLE comments MODIFY observation_id int(11) NOT NULL` nejprve bezpečně exportovány a odstraněny nebo přiřazeny všechny komentáře s `observation_id IS NULL`; jinak by se ztratily komentáře vložené přímo k lokalitám.
+
 ## Po nasazení
 
 - Ověřit homepage, `/info`, `/project` a `/map`.
