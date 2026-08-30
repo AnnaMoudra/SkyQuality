@@ -205,7 +205,7 @@ class ObservationPresenter extends BasePresenter {
             $sqm = $this->database->table('sqm')->where('id_observation', $observationId)->delete();
             $updatephotos = $this->database->table('photos')->where('observation_id', $observationId)->fetchAll();
 
-            if ($values['locationid'] === 'new') { // případ zadávání zcela nové lokality
+            if ((string) $values['locationid'] === 'new') { // případ zadávání zcela nové lokality
                 $valuesLocation = $values['location']; // přebírá data z containeru
                 $valuesLocation['latituderaw'] = $this
                         ->converseToDMS($valuesLocation['latitude'], $valuesLocation['latitudehemisfera']);
@@ -216,9 +216,9 @@ class ObservationPresenter extends BasePresenter {
                 $name = $valuesLocation['name'];
                 $valuesObservation['location_id'] = $this->database->table('location')->where('name', $name)->fetch('id');
             } else {
-                $valuesObservation['location_id'] = $values['locationid'];
+                $valuesObservation['location_id'] = (int) $values['locationid'];
             }
-            if ($values['equipmentid'] === 'new') { // případ zadávání zcela nového zařízení
+            if ((string) $values['equipmentid'] === 'new') { // případ zadávání zcela nového zařízení
                 $valuesEquipment = $values['equipment'];
                 $equipment = $this->database->table('equipment')->insert([
                     'name' => $valuesEquipment['name'],
@@ -228,7 +228,7 @@ class ObservationPresenter extends BasePresenter {
                 ]);
                 $valuesObservation['equipment_id'] = $equipment->id;
             } else {
-                $valuesObservation['equipment_id'] = $values['equipmentid'];
+                $valuesObservation['equipment_id'] = (int) $values['equipmentid'];
             }
             
             
@@ -337,7 +337,7 @@ class ObservationPresenter extends BasePresenter {
         /**
          * @description Tato část vyhodnocuje přidání nového pozorování.
          */ else {
-            if ($values['locationid'] === 'new') { //v případě zadání nové lokality
+            if ((string) $values['locationid'] === 'new') { //v případě zadání nové lokality
                 $valuesLocation = $values['location'];
                 //vycuc lathem
                 $valuesLocation['latituderaw'] = $this
@@ -349,9 +349,9 @@ class ObservationPresenter extends BasePresenter {
                 $name = $valuesLocation['name'];
                 $valuesObservation['location_id'] = $this->database->table('location')->where('name', $name)->fetch('id');
             } else {
-                $valuesObservation['location_id'] = $values['locationid'];
+                $valuesObservation['location_id'] = (int) $values['locationid'];
             }
-            if ($values['equipmentid'] === 'new') { // v případě zadání nového zařízení
+            if ((string) $values['equipmentid'] === 'new') { // v případě zadání nového zařízení
                 $valuesEquipment = $values['equipment'];
                 $equipment = $this->database->table('equipment')->insert([
                     'name' => $valuesEquipment['name'],
@@ -361,7 +361,7 @@ class ObservationPresenter extends BasePresenter {
                 ]);
                 $valuesObservation['equipment_id'] = $equipment->id;
             } else {
-                $valuesObservation['equipment_id'] = $values['equipmentid'];
+                $valuesObservation['equipment_id'] = (int) $values['equipmentid'];
             }
             if (($valuesObservation['nelm'] ?? null) === '' || ($valuesObservation['nelm'] ?? null) == 0) {
                 $valuesObservation['nelm'] = NULL;
@@ -526,6 +526,11 @@ class ObservationPresenter extends BasePresenter {
                 $this->redirect('Observation:show?observationId=' . $observationId);
             }
 
+            $form = $this['observationForm'];
+            if ($form->isSubmitted()) {
+                return;
+            }
+
             $location = $observation['location_id'];
             $equipment = $observation['equipment_id'];
             $sqm = $observation->related('sqm')->order('id'); //->select('id, id_observation, value1, value2, value3, value4, value5, valueavg, height, azimute');
@@ -555,10 +560,10 @@ class ObservationPresenter extends BasePresenter {
             }
 
 
-            $this['observationForm']['observation']->setDefaults($observation);
-            $this['observationForm']['locationid']->setValue($location);
-            $this['observationForm']['equipmentid']->setValue($equipment);
-            $this['observationForm']['sqm']->setDefaults($pole);
+            $form['observation']->setDefaults($observation);
+            $form['locationid']->setValue((string) $location);
+            $form['equipmentid']->setValue((string) $equipment);
+            $form['sqm']->setDefaults(array_values($pole));
         }
     }
 
