@@ -38,6 +38,8 @@ $replacements = [
 		["\t * @persistent\n", ''],
 		['\tpublic $number;', "\t#[\\Nette\\Application\\Attributes\\Persistent]\n\tpublic \$number;"],
 		['public function __construct(\\Nette\\ComponentModel\\IContainer $parent = NULL, $name = NULL)', 'public function __construct(?\\Nette\\ComponentModel\\IContainer $parent = NULL, $name = NULL)'],
+		['$number = (int)trim($this->number);', '$number = (int) trim((string) ($this->number ?? $this->getPresenter()->getHttpRequest()->getQuery($this->getUniqueId() . \'-number\')));'],
+		['$number = (int) trim((string) $this->number);', '$number = (int) trim((string) ($this->number ?? $this->getPresenter()->getHttpRequest()->getQuery($this->getUniqueId() . \'-number\')));'],
 	],
 	'Extensions/Filter.php' => [
 		["\t * @persistent\n\t */\n\tpublic \$dropdown", "\t */\n\t#[\\Nette\\Application\\Attributes\\Persistent]\n\tpublic \$dropdown"],

@@ -16,6 +16,7 @@ Active, actionable work for the project. Keep this file short and ordered by pri
 
 ## Completed recently
 
+- Opravena rychlá navigace na stránku v datagridu lokalit a měření.
 - Opraveny komentáře k lokalitám; komentáře nyní mohou vkládat jen přihlášení uživatelé a jméno se přebírá z účtu.
 - PHP 8.5/Nette 3.3 migration and compatibility fixes.
 - Docker development environment and isolated MariaDB smoke testing.
