@@ -64,7 +64,9 @@ class LocationPresenter extends BasePresenter {
         }
 
         $this->template->location = $location;
-        $this->template->comments = $location->related('comment')->order('created_at');
+        $this->template->comments = $location->related('comment')
+                ->select('comments.*, observation.date AS observation_date, observation.observer AS observation_observer')
+                ->order('created_at');
         $phosel = $this->database->table('photos')->where('location.id', $locationId);
         $this->template->phosel = $phosel;
         $img = [];

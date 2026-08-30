@@ -134,8 +134,8 @@
                         </span>
                         •
                         <span class="comment__obs">
-                            {if $comment->observation_id}
-                                <a n:href="Observation:show $comment->observation->id">Pozorování z {$comment->observation->date|date:'d.m.Y'}</a>
+                            {if $comment->observation_id && $comment->observation_date}
+                                <a n:href="Observation:show $comment->observation_id">Pozorování z {$comment->observation_date|date:'d.m.Y'}{if $comment->observation_observer} ({$comment->observation_observer}){/if}</a>
                             {else}
                                 Komentář k lokalitě
                             {/if}
