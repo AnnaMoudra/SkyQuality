@@ -5,7 +5,7 @@ namespace App\Model;
 use Nette;
 
 
-class DemoModel extends \Nette\Object {
+class DemoModel {
 
 	/** @var Nette\Database\Context */
 	private $database;

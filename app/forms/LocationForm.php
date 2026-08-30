@@ -10,6 +10,7 @@ class LocationFormFactory
     public function create()
     {
         $form = new Form;
+        $form->addProtection('Platnost formuláře vypršela, odešlete ho prosím znovu.');
 	
 	$latitude = array('N'=>'severní šířky', 'S' => 'jižní šířky');
 	$longitude= array('E' => 'východní délky', 'W' => 'západní délky');

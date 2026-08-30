@@ -15,19 +15,19 @@
 		}
 	],
 	"require": {
-		"php": ">= 5.3.7",
-		"nette/nette": "~2.2.0",
+		"php": "^8.5",
+		"nette/nette": "^3.3",
 		"dg/adminer-custom": "~1.0",
-		"kdyby/forms-replicator": "1.2.*@dev",
-		"radekdostal/nette-datetimepicker": "~2.1",
-		"nextras/forms": "~1.4",
-		"nextras/datagrid": "~2.1.2",
-		"mesour/datagrid": "~2.0.4",
-		"twbs/bootstrap": "~3.3",
-		"olicek/google-map-api": "dev-master"
+		"kdyby/forms-replicator": "^3.0",
+		"mesour/datagrid": "~2.4.0",
+		"twbs/bootstrap": "~3.3"
 	},
 	"require-dev": {
-		"nette/tester": "~1.0"
+		"nette/tester": "^2.5"
+	},
+	"scripts": {
+		"post-install-cmd": ["@php bin/patch-mesour.php"],
+		"post-update-cmd": ["@php bin/patch-mesour.php"]
 	},
 	"minimum-stability": "stable"
 }

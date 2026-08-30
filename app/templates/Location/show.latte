@@ -17,9 +17,9 @@
             </div> 
             <div class="row">
                 <div class="col col--first">Souřadnice</div>
-                <div class="col col--second">{$location->latituderaw|replaceRE:'/(\w+);(\w+);(\w+);(\w+)/':'$1° $2′ $3″ $4'},
-                    {$location->longituderaw|replaceRE:'/(\w+);(\w+);(\w+);(\w+)/':'$1° $2′ $3″ $4'}
-                    ({$location->latitude} {$location->latitudehemisfera}, {$location->longitude} {$location->longitudehemisfera}) ― <a href="http://www.mapy.cz/?query={if $location->latitudehemisfera==S}-{/if}{$location->latitude},{if $location->longitudehemisfera==W}-{/if}{$location->longitude}" target="_blank" title="zobrazit lokalitu na mapy.cz">zobrazit na Mapy.cz</a> / <a href="https://www.google.com/maps/place/{if $location->latitudehemisfera==S}-{/if}{$location->latitude},{if $location->longitudehemisfera==W}-{/if}{$location->longitude}" target="_blank" title="zobrazit lokalitu na maps.google.com">Google Mapách</a> </div>
+                <div class="col col--second">{$location->latituderaw|replaceRE:'/(\w+);(\w+);(\w+);(\w+)/', '$1° $2′ $3″ $4'},
+                    {$location->longituderaw|replaceRE:'/(\w+);(\w+);(\w+);(\w+)/', '$1° $2′ $3″ $4'}
+                    ({$location->latitude} {$location->latitudehemisfera}, {$location->longitude} {$location->longitudehemisfera}) ― <a href="https://mapy.com/fnc/v1/search?query={if $location->latitudehemisfera==S}-{/if}{$location->latitude},{if $location->longitudehemisfera==W}-{/if}{$location->longitude}" target="_blank" title="zobrazit lokalitu na mapy.com">zobrazit na Mapy.com</a> / <a href="https://www.google.com/maps/place/{if $location->latitudehemisfera==S}-{/if}{$location->latitude},{if $location->longitudehemisfera==W}-{/if}{$location->longitude}" target="_blank" title="zobrazit lokalitu na maps.google.com">Google Mapách</a> </div>
             </div> 
             <div class="row">
                 <div class="col col--first">Nadm. výška</div>
@@ -27,7 +27,7 @@
             </div>
             <div class="row">
                 <div class="col col--first">Popis</div>
-                <div class="col col--second">{$location->info}</a></div>
+                <div class="col col--second">{$location->info|replaceRE:'/\\r\\n|\\r|\\n/', "\n"|breaklines}</a></div>
             </div>
             <div class="row">
                 <div class="col col--first">Přístupnost</div>
@@ -69,14 +69,14 @@
             </script>
             {/block}
 
-            {if $phosel->count('*') > 0}
+            {if count($img) > 0}
                 <h3>Fotky</h3>
                 <div class="container photos" align="center">
                   <div class="row--photos">
-                  {for $i = 0; $i < $phosel->count('*'); $i++}
+                  {for $i = 0; $i < count($img); $i++}
                     <div class="col--photos">
                       <a class="fancybox" rel="group" 
-                         href='{$img[$i]['fotky']|dataStream}' title='{$img[$i]['popisky']}'>
+                         href='{$img[$i]['fotky']|dataStream}' title='{$img[$i]['popisky']|replaceRE:'/\\r\\n|\\r|\\n/', " "}'>
                         <div class="photodiv">
                           <img src='{$img[$i]['fotky']|dataStream}' />
                         </div>
@@ -116,8 +116,12 @@
 
         </div>
         <div class="comments">
-            <h3>Vložte komentář</h3>
-            <div class="comments__form">{control commentForm}</div>
+            {if $user->loggedIn}
+                <h3>Vložte komentář</h3>
+                <div class="comments__form">{control commentForm}</div>
+            {else}
+                <p><a n:href="Sign:in">Přihlaste se</a>, chcete-li vložit komentář.</p>
+            {/if}
 
             {foreach $comments as $comment}
                 <div class="comment">
@@ -130,12 +134,15 @@
                         </span>
                         •
                         <span class="comment__obs">
-                            <a n:href="Observation:show $comment->observation->id">Pozorování z {$comment->observation->date|date:'d.m.Y'}</a>
+                            {if $comment->observation_id && $comment->observation_date}
+                                <a n:href="Observation:show $comment->observation_id">Pozorování z {$comment->observation_date|date:'d.m.Y'}{if $comment->observation_observer} ({$comment->observation_observer}){/if}</a>
+                            {else}
+                                Komentář k lokalitě
+                            {/if}
                         </span>
                     </p>
-                    <div class="comment__content">{$comment->content}</div>
+                    <div class="comment__content">{$comment->content|replaceRE:'/\\r\\n|\\r|\\n/', "\n"|breaklines}</div>
                 </div>
             {/foreach}
         </div>
     </div>
-
