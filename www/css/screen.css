@@ -45,6 +45,32 @@ body {
   max-width: 1200px;
   color: #333333;
 }
+/* Use the full viewport on phones. The desktop page is intentionally
+   narrower than the background, but that leaves an unnecessary gutter on
+   both sides of small screens. */
+@media (max-width: 840px) {
+  body {
+    width: 100%;
+    margin: 0;
+  }
+
+  header,
+  .content,
+  footer {
+    box-shadow: none;
+  }
+
+  header {
+    padding-right: 1rem;
+    padding-left: 1rem;
+  }
+
+  .content,
+  .content--homepage {
+    padding-right: 1rem;
+    padding-left: 1rem;
+  }
+}
 a,
 a:hover,
 a:visited,
