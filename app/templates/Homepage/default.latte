@@ -95,7 +95,7 @@
             {/if}
         </span>
       </p>
-      <div class="comment__content">{$comment->content}</div>
+      <div class="comment__content">{$comment->content|replaceRE:'/\\r\\n|\\r|\\n/', "\n"|breaklines}</div>
     </div>
   {/foreach}
 </div> 

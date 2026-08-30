@@ -40,7 +40,7 @@
             <div class="container">
                 <div class="row">
                     <div class="col col--first">Popis počasí</div>
-                    <div class="col col--second">{$observation->weather}</div>
+                    <div class="col col--second">{$observation->weather|replaceRE:'/\\r\\n|\\r|\\n/', "\n"|breaklines}</div>
                 </div>
             </div>
         {/if}
@@ -82,13 +82,13 @@
             {if $observation->disturbance}
                 <div class="row">
                     <div class="col col--first">Rušení</div>
-                    <div class="col col--second">{$observation->disturbance}</div>
+                    <div class="col col--second">{$observation->disturbance|replaceRE:'/\\r\\n|\\r|\\n/', "\n"|breaklines}</div>
                 </div>
             {/if}
             {if $observation->info}
                 <div class="row">
                     <div class="col col--first">Popis</div>
-                    <div class="col col--second">{$observation->info}</div>
+                    <div class="col col--second">{$observation->info|replaceRE:'/\\r\\n|\\r|\\n/', "\n"|breaklines}</div>
                 </div>
             {/if}
             <div class="row">
@@ -169,7 +169,7 @@
                     {$comment->created_at|date:'d.m.Y — H:i'}
                 </span>
                 </p>
-                <div class="comment__content">{$comment->content}</div>
+                <div class="comment__content">{$comment->content|replaceRE:'/\\r\\n|\\r|\\n/', "\n"|breaklines}</div>
             </div>
         {/foreach}
 

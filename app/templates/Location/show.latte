@@ -27,7 +27,7 @@
             </div>
             <div class="row">
                 <div class="col col--first">Popis</div>
-                <div class="col col--second">{$location->info}</a></div>
+                <div class="col col--second">{$location->info|replaceRE:'/\\r\\n|\\r|\\n/', "\n"|breaklines}</a></div>
             </div>
             <div class="row">
                 <div class="col col--first">Přístupnost</div>
@@ -76,7 +76,7 @@
                   {for $i = 0; $i < count($img); $i++}
                     <div class="col--photos">
                       <a class="fancybox" rel="group" 
-                         href='{$img[$i]['fotky']|dataStream}' title='{$img[$i]['popisky']}'>
+                         href='{$img[$i]['fotky']|dataStream}' title='{$img[$i]['popisky']|replaceRE:'/\\r\\n|\\r|\\n/', " "}'>
                         <div class="photodiv">
                           <img src='{$img[$i]['fotky']|dataStream}' />
                         </div>
@@ -141,7 +141,7 @@
                             {/if}
                         </span>
                     </p>
-                    <div class="comment__content">{$comment->content}</div>
+                    <div class="comment__content">{$comment->content|replaceRE:'/\\r\\n|\\r|\\n/', "\n"|breaklines}</div>
                 </div>
             {/foreach}
         </div>
