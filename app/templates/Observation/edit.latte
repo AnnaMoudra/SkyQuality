@@ -119,7 +119,7 @@
                         <table>
                             <tr id="newphoto1">
                                 <th>{label photo /}</th>
-                                <td>{input photo}</td>
+                                <td>{input photo} {input remove:}<button type="button" class="button photo-remove-button" data-photo-input="photo1">Odebrat fotografii</button></td>
                             </tr>
                             <tr id="newinfo1">
                                 <th>{label info /}</th>
@@ -131,7 +131,7 @@
                         <table>
                             <tr id="newphoto2">
                                 <th>{label photo /}</th>
-                                <td>{input photo}</td>
+                                <td>{input photo} {input remove:}<button type="button" class="button photo-remove-button" data-photo-input="photo2">Odebrat fotografii</button></td>
                             </tr>
                             <tr id="newinfo2">
                                 <th>{label info /}</th>
@@ -143,7 +143,7 @@
                         <table>
                             <tr id="newphoto3">
                                 <th>{label photo /}</th>
-                                <td>{input photo}</td>
+                                <td>{input photo} {input remove:}<button type="button" class="button photo-remove-button" data-photo-input="photo3">Odebrat fotografii</button></td>
                             </tr>
                             <tr id="newinfo3">
                                 <th>{label info /}</th>
@@ -155,7 +155,7 @@
                         <table>
                             <tr id="newphoto4">
                                 <th>{label photo /}</th>
-                                <td>{input photo}</td>
+                                <td>{input photo} {input remove:}<button type="button" class="button photo-remove-button" data-photo-input="photo4">Odebrat fotografii</button></td>
                             </tr>
                             <tr id="newinfo4">
                                 <th>{label info /}</th>
@@ -169,5 +169,27 @@
                 {input send}
             </div>
         {/form}
+        <script>
+            $(function() {
+                $('.photo-remove-button').each(function() {
+                    var button = $(this);
+                    var cell = button.closest('td');
+                    var fileInput = cell.find('input[type="file"]');
+                    var updateVisibility = function() {
+                        if (fileInput[0].files && fileInput[0].files.length > 0) {
+                            cell.find('.photo-remove-control').prop('checked', false);
+                        }
+                        button.toggle(!!fileInput[0].files && fileInput[0].files.length > 0);
+                    };
+                    fileInput.on('change', updateVisibility);
+                    button.on('click', function() {
+                        fileInput.val('');
+                        cell.find('.photo-remove-control').prop('checked', true);
+                        button.hide();
+                    });
+                    updateVisibility();
+                });
+            });
+        </script>
     </div>
 </div>

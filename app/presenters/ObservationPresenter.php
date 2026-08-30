@@ -220,9 +220,13 @@ class ObservationPresenter extends BasePresenter {
             }
             if ($values['equipmentid'] === 'new') { // případ zadávání zcela nového zařízení
                 $valuesEquipment = $values['equipment'];
-                $this->database->table('equipment')->insert($valuesEquipment);
-                $nameE = $valuesEquipment['name'];
-                $valuesObservation['equipment_id'] = $this->database->table('equipment')->where('name', $nameE)->fetch('id');
+                $equipment = $this->database->table('equipment')->insert([
+                    'name' => $valuesEquipment['name'],
+                    'type' => $valuesEquipment['type'],
+                    'model' => $valuesEquipment['model'],
+                    'SN' => $valuesEquipment['sn'],
+                ]);
+                $valuesObservation['equipment_id'] = $equipment->id;
             } else {
                 $valuesObservation['equipment_id'] = $values['equipmentid'];
             }
@@ -311,7 +315,7 @@ class ObservationPresenter extends BasePresenter {
             $valuesPhotos = $values['photos'];
             if ($valuesPhotos['addphotos'] == TRUE) {
                 foreach ($valuesPhotos as $key => $arraypi) {
-                    if ($key !== 'addphotos') {
+                    if ($key !== 'addphotos' && empty($arraypi['remove'])) {
                         $photoarray = array();
                         $photo = $arraypi['photo'];
                         $photoarray['info'] = $arraypi['info'];
@@ -349,9 +353,13 @@ class ObservationPresenter extends BasePresenter {
             }
             if ($values['equipmentid'] === 'new') { // v případě zadání nového zařízení
                 $valuesEquipment = $values['equipment'];
-                $this->database->table('equipment')->insert($valuesEquipment);
-                $nameE = $valuesEquipment['name'];
-                $valuesObservation['equipment_id'] = $this->database->table('equipment')->where('name', $nameE)->fetch('id');
+                $equipment = $this->database->table('equipment')->insert([
+                    'name' => $valuesEquipment['name'],
+                    'type' => $valuesEquipment['type'],
+                    'model' => $valuesEquipment['model'],
+                    'SN' => $valuesEquipment['sn'],
+                ]);
+                $valuesObservation['equipment_id'] = $equipment->id;
             } else {
                 $valuesObservation['equipment_id'] = $values['equipmentid'];
             }
@@ -421,7 +429,7 @@ class ObservationPresenter extends BasePresenter {
             $valuesPhotos = $values['photos'];
             if ($valuesPhotos['addphotos'] == TRUE) {
                 foreach ($valuesPhotos as $key => $arraypi) {
-                    if ($key !== 'addphotos') {
+                    if ($key !== 'addphotos' && empty($arraypi['remove'])) {
                         $photoarray = array();
                         $photo = $arraypi['photo'];
                         $photoarray['info'] = $arraypi['info'];

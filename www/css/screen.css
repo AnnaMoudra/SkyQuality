@@ -1839,3 +1839,9 @@ input#frm-observationForm-send.sendbutton {
   font-size: .75rem;
   padding-left: 1rem;
 }
+.photo-remove-control {
+  display: none;
+}
+.photo-remove-button {
+  display: none;
+}

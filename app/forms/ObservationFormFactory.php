@@ -223,7 +223,7 @@ class ObservationFormFactory extends \Nette\Application\UI\Form {
                         ->title('Vámi zvolené jméno zařízení'))
                 ->addConditionOn($form['equipmentid'], Form::EQUAL, 'new', 'Zadat nové zařízení')
                 ->setRequired();
-        $equipmentContainer->addSelect('type', 'Typ', array('SQM', 'SQM-L'))
+        $equipmentContainer->addSelect('type', 'Typ', array('SQM' => 'SQM', 'SQM-L' => 'SQM-L'))
                 ->setOption('id', 'equipment-type')
                 ->setOption('description', Html::el('img')
                         ->class('help')
@@ -328,6 +328,7 @@ class ObservationFormFactory extends \Nette\Application\UI\Form {
                 ->setOption('id', 'photo1')
                 ->setAttribute('class', 'button')
                 ->addConditionOn($photosContainer['addphotos'], Form::EQUAL, TRUE)
+                ->addConditionOn($photo1C->addCheckbox('remove', 'Odebrat fotografii')->setAttribute('class', 'photo-remove-control'), Form::NOT_EQUAL, TRUE)
                 ->addRule(Form::FILLED, 'Nahrajte soubor')
                 ->addRule(Form::IMAGE, 'Formát musí být jpg, jpeg, png nebo gif')
                 ->addCondition(Form::FILLED)
@@ -338,6 +339,7 @@ class ObservationFormFactory extends \Nette\Application\UI\Form {
                 ->setOption('id', 'photo2')
                 ->setAttribute('class', 'button')
                 ->addConditionOn($photosContainer['addphotos'], Form::EQUAL, TRUE)
+                ->addConditionOn($photo2C->addCheckbox('remove', 'Odebrat fotografii')->setAttribute('class', 'photo-remove-control'), Form::NOT_EQUAL, TRUE)
                 ->addCondition(Form::FILLED)
                 ->addRule(Form::IMAGE, 'Formát musí být jpg, jpeg, png nebo gif')
                 ->addCondition(Form::FILLED)
@@ -348,6 +350,7 @@ class ObservationFormFactory extends \Nette\Application\UI\Form {
                 ->setOption('id', 'photo3')
                 ->setAttribute('class', 'button')
                 ->addConditionOn($photosContainer['addphotos'], Form::EQUAL, TRUE)
+                ->addConditionOn($photo3C->addCheckbox('remove', 'Odebrat fotografii')->setAttribute('class', 'photo-remove-control'), Form::NOT_EQUAL, TRUE)
                 ->addCondition(Form::FILLED)
                 ->addRule(Form::IMAGE, 'Formát musí být jpg, jpeg, png nebo gif')
                 ->addCondition(Form::FILLED)
@@ -358,12 +361,24 @@ class ObservationFormFactory extends \Nette\Application\UI\Form {
                 ->setOption('id', 'photo4')
                 ->setAttribute('class', 'button')
                 ->addConditionOn($photosContainer['addphotos'], Form::EQUAL, TRUE)
+                ->addConditionOn($photo4C->addCheckbox('remove', 'Odebrat fotografii')->setAttribute('class', 'photo-remove-control'), Form::NOT_EQUAL, TRUE)
                 ->addCondition(Form::FILLED)
                 ->addRule(Form::IMAGE, 'Formát musí být jpg, jpeg, png nebo gif')
                 ->addCondition(Form::FILLED, TRUE)
                 ->toggle('newinfo4');
         $photo4C->addText('info', 'Popisek fotky')
                 ->setOption('id', 'info4');
+
+        // A file upload with a PHP-level error (for example, too large) has
+        // an automatic validation rule. Allow the user to discard that slot
+        // and submit the rest of the observation without replacing the file.
+        foreach ([$photo1C, $photo2C, $photo3C, $photo4C] as $photoContainer) {
+            $photoContainer->onValidate[] = static function (Container $container): void {
+                if ($container['remove']->getValue()) {
+                    $container['photo']->cleanErrors();
+                }
+            };
+        }
 
         $form->setCurrentGroup(NULL);
 
