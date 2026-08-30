@@ -19,7 +19,7 @@
                 <div class="col col--first">Souřadnice</div>
                 <div class="col col--second">{$location->latituderaw|replaceRE:'/(\w+);(\w+);(\w+);(\w+)/', '$1° $2′ $3″ $4'},
                     {$location->longituderaw|replaceRE:'/(\w+);(\w+);(\w+);(\w+)/', '$1° $2′ $3″ $4'}
-                    ({$location->latitude} {$location->latitudehemisfera}, {$location->longitude} {$location->longitudehemisfera}) ― <a href="http://www.mapy.cz/?query={if $location->latitudehemisfera==S}-{/if}{$location->latitude},{if $location->longitudehemisfera==W}-{/if}{$location->longitude}" target="_blank" title="zobrazit lokalitu na mapy.cz">zobrazit na Mapy.cz</a> / <a href="https://www.google.com/maps/place/{if $location->latitudehemisfera==S}-{/if}{$location->latitude},{if $location->longitudehemisfera==W}-{/if}{$location->longitude}" target="_blank" title="zobrazit lokalitu na maps.google.com">Google Mapách</a> </div>
+                    ({$location->latitude} {$location->latitudehemisfera}, {$location->longitude} {$location->longitudehemisfera}) ― <a href="https://mapy.com/fnc/v1/search?query={if $location->latitudehemisfera==S}-{/if}{$location->latitude},{if $location->longitudehemisfera==W}-{/if}{$location->longitude}" target="_blank" title="zobrazit lokalitu na mapy.com">zobrazit na Mapy.com</a> / <a href="https://www.google.com/maps/place/{if $location->latitudehemisfera==S}-{/if}{$location->latitude},{if $location->longitudehemisfera==W}-{/if}{$location->longitude}" target="_blank" title="zobrazit lokalitu na maps.google.com">Google Mapách</a> </div>
             </div> 
             <div class="row">
                 <div class="col col--first">Nadm. výška</div>
