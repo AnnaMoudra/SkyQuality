@@ -489,7 +489,7 @@ class ObservationPresenter extends BasePresenter {
 
         if (!$observation) {
             $this->flashMessage('Nemáte oprávnění ke smazání toho příspěvku.');
-            $this->redirect('Observation:show?observationId=' . $observationId);
+            $this->redirect('Observation:show', $observationId);
         }
         $this->database->table('comments')->where('observation_id', $observationId)->delete();
         $photos = $this->database->table('photos')->where('observation_id', $observationId)->fetchAll();
@@ -523,7 +523,7 @@ class ObservationPresenter extends BasePresenter {
 
             if (!$observation) {
                 $this->flashMessage('Nemáte oprávnění k editaci toho příspěvku.');
-                $this->redirect('Observation:show?observationId=' . $observationId);
+                $this->redirect('Observation:show', $observationId);
             }
 
             $form = $this['observationForm'];
@@ -584,7 +584,7 @@ class ObservationPresenter extends BasePresenter {
 
         if (!$observation) {
             $this->flashMessage('Nemáte oprávnění ke smazání této fotografie.');
-            $this->redirect('Observation:show?observationId=' . $observationId);
+            $this->redirect('Observation:show', $observationId);
         } else {
             $photo = $this->database->table('photos')->where('id', $photoId)->fetch();
             if ($photo) {
@@ -595,7 +595,7 @@ class ObservationPresenter extends BasePresenter {
                 $this->database->table('photos')->where('id', $photoId)->delete();
             }
             $this->flashMessage('Fotografie byla vymazána.');
-            $this->redirect('Observation:show?observationId=' . $observationId);
+            $this->redirect('Observation:show', $observationId);
         }
     }
 
