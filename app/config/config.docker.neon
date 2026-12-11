@@ -1,0 +1,14 @@
+# Development-only Docker configuration. Do not use these credentials in production.
+parameters:
+        database:
+                host: db
+
+database:
+        user: skyquality
+        password: skyquality
+
+services:
+        mail.mailer:
+                factory: App\Mail\FileMailer
+                arguments:
+                        directory: %wwwDir%/../temp/mail

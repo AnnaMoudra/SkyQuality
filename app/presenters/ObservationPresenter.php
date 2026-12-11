@@ -50,18 +50,28 @@ class ObservationPresenter extends BasePresenter {
         $this->template->sqm = $observation->related('sqm')->order('height DESC')->order('azimute ASC');
         $this->template->sqmcount = $observation->location->related('observations')->where('sqmavg')->count('*');
         $this->template->phosel = $phosel;
+        $imgl = [];
 
 
         if ($phosel->count() > 0) {
             foreach ($phosel as $photos) {
-                $imgl[] = array(
-                    'fotky' => Image::fromFile('http://skyquality.cz/www/images/photos/' . $photos->photo)->resize(1280, NULL, Image::SHRINK_ONLY),
-                    'popisky' => ($photos->info),
-                    'id' => ($photos->id)
-                );
+                $path = WWW_DIR . '/images/photos/' . basename((string) $photos->photo);
+                if (!is_file($path)) {
+                    continue;
+                }
+
+                try {
+                    $imgl[] = array(
+                        'fotky' => Image::fromFile($path)->resize(1280, NULL, Image::SHRINK_ONLY),
+                        'popisky' => ($photos->info),
+                        'id' => ($photos->id)
+                    );
+                } catch (Nette\Utils\UnknownImageFileException) {
+                    continue;
+                }
             }
-            $this->template->imgl = $imgl;
         }
+        $this->template->imgl = $imgl;
 
         // Připravuje data pro graf
         $locationId = $observation->location_id;
@@ -184,6 +194,7 @@ class ObservationPresenter extends BasePresenter {
         $values = $form->getValues();
         $valuesObservation = $values['observation']; //data pristupna pod $valuesObservation['%']
         $valuesObservation['user_id'] = $this->user->id;
+        $valuesObservation['time'] = $valuesObservation['date']->format('H:i:s');
         $valuesSqm = $values['sqm']; //data pristupna pod $valuesSqm['value1']
 
         /**
@@ -194,7 +205,7 @@ class ObservationPresenter extends BasePresenter {
             $sqm = $this->database->table('sqm')->where('id_observation', $observationId)->delete();
             $updatephotos = $this->database->table('photos')->where('observation_id', $observationId)->fetchAll();
 
-            if ($values['locationid'] === 'new') { // případ zadávání zcela nové lokality
+            if ((string) $values['locationid'] === 'new') { // případ zadávání zcela nové lokality
                 $valuesLocation = $values['location']; // přebírá data z containeru
                 $valuesLocation['latituderaw'] = $this
                         ->converseToDMS($valuesLocation['latitude'], $valuesLocation['latitudehemisfera']);
@@ -205,22 +216,26 @@ class ObservationPresenter extends BasePresenter {
                 $name = $valuesLocation['name'];
                 $valuesObservation['location_id'] = $this->database->table('location')->where('name', $name)->fetch('id');
             } else {
-                $valuesObservation['location_id'] = $values['locationid'];
+                $valuesObservation['location_id'] = (int) $values['locationid'];
             }
-            if ($values['equipmentid'] === 'new') { // případ zadávání zcela nového zařízení
+            if ((string) $values['equipmentid'] === 'new') { // případ zadávání zcela nového zařízení
                 $valuesEquipment = $values['equipment'];
-                $this->database->table('equipment')->insert($valuesEquipment);
-                $nameE = $valuesEquipment['name'];
-                $valuesObservation['equipment_id'] = $this->database->table('equipment')->where('name', $nameE)->fetch('id');
+                $equipment = $this->database->table('equipment')->insert([
+                    'name' => $valuesEquipment['name'],
+                    'type' => $valuesEquipment['type'],
+                    'model' => $valuesEquipment['model'],
+                    'SN' => $valuesEquipment['sn'],
+                ]);
+                $valuesObservation['equipment_id'] = $equipment->id;
             } else {
-                $valuesObservation['equipment_id'] = $values['equipmentid'];
+                $valuesObservation['equipment_id'] = (int) $values['equipmentid'];
             }
             
             
-            if ($valuesObservation['nelm'] == 0) {
+            if (($valuesObservation['nelm'] ?? null) === '' || ($valuesObservation['nelm'] ?? null) == 0) {
                 $valuesObservation['nelm'] = NULL;
             }
-            if ($valuesObservation['nelmHD'] == 0) {
+            if (($valuesObservation['nelmHD'] ?? null) === '' || ($valuesObservation['nelmHD'] ?? null) == 0) {
                 $valuesObservation['nelmHD'] = NULL;
             }
             $observation->update($valuesObservation); //upraví data v tabulce observations
@@ -231,7 +246,13 @@ class ObservationPresenter extends BasePresenter {
              * @description Tento cyklus vypočítává správné hodnoty sqm pro tabulku sqm.
              */
             foreach ($valuesSqm as $sqm) {
+                $arraylinear = [];
                 $sqm['id_observation'] = $observation->id;
+                foreach (['value2', 'value3', 'value4', 'value5'] as $valueKey) {
+                    if (($sqm[$valueKey] ?? null) === '') {
+                        $sqm[$valueKey] = NULL;
+                    }
+                }
                 if ($sqm['value1'] == 0) {
                     $sqm['value1'] = NULL;
                 }
@@ -261,7 +282,7 @@ class ObservationPresenter extends BasePresenter {
                 $arraylinear = null;
 
                 if ($sqm['height'] === 90) {
-                    $qm['azimute'] = NULL;
+                    $sqm['azimute'] = NULL;
                     unset($sqm['heightspec']);
                 } else if ($sqm['height'] === 60) {
                     unset($sqm['heightspec']);
@@ -294,7 +315,7 @@ class ObservationPresenter extends BasePresenter {
             $valuesPhotos = $values['photos'];
             if ($valuesPhotos['addphotos'] == TRUE) {
                 foreach ($valuesPhotos as $key => $arraypi) {
-                    if ($key !== 'addphotos') {
+                    if ($key !== 'addphotos' && empty($arraypi['remove'])) {
                         $photoarray = array();
                         $photo = $arraypi['photo'];
                         $photoarray['info'] = $arraypi['info'];
@@ -304,7 +325,7 @@ class ObservationPresenter extends BasePresenter {
                             $filename = $photo->getSanitizedName();
                             $photoarray['photo'] = $observation->id . $filename; //přidáním id pozorování ošetříme případné kolize stejných názvů fotek
                             $this->database->table('photos')->insert($photoarray);  //uloží jména fotek do tabulky photos
-                            $path = $this->context->parameters['wwwDir'] . '/images/photos/' . $observation->id . $filename;
+                            $path = WWW_DIR . '/images/photos/' . $observation->id . $filename;
                             $fotka = $photo->toImage();
                             $fotka->save($path);    //nahraje fotky na adresu www/images/photos
                         }
@@ -316,7 +337,7 @@ class ObservationPresenter extends BasePresenter {
         /**
          * @description Tato část vyhodnocuje přidání nového pozorování.
          */ else {
-            if ($values['locationid'] === 'new') { //v případě zadání nové lokality
+            if ((string) $values['locationid'] === 'new') { //v případě zadání nové lokality
                 $valuesLocation = $values['location'];
                 //vycuc lathem
                 $valuesLocation['latituderaw'] = $this
@@ -328,20 +349,24 @@ class ObservationPresenter extends BasePresenter {
                 $name = $valuesLocation['name'];
                 $valuesObservation['location_id'] = $this->database->table('location')->where('name', $name)->fetch('id');
             } else {
-                $valuesObservation['location_id'] = $values['locationid'];
+                $valuesObservation['location_id'] = (int) $values['locationid'];
             }
-            if ($values['equipmentid'] === 'new') { // v případě zadání nového zařízení
+            if ((string) $values['equipmentid'] === 'new') { // v případě zadání nového zařízení
                 $valuesEquipment = $values['equipment'];
-                $this->database->table('equipment')->insert($valuesEquipment);
-                $nameE = $valuesEquipment['name'];
-                $valuesObservation['equipment_id'] = $this->database->table('equipment')->where('name', $nameE)->fetch('id');
+                $equipment = $this->database->table('equipment')->insert([
+                    'name' => $valuesEquipment['name'],
+                    'type' => $valuesEquipment['type'],
+                    'model' => $valuesEquipment['model'],
+                    'SN' => $valuesEquipment['sn'],
+                ]);
+                $valuesObservation['equipment_id'] = $equipment->id;
             } else {
-                $valuesObservation['equipment_id'] = $values['equipmentid'];
+                $valuesObservation['equipment_id'] = (int) $values['equipmentid'];
             }
-            if ($valuesObservation['nelm'] == 0) {
+            if (($valuesObservation['nelm'] ?? null) === '' || ($valuesObservation['nelm'] ?? null) == 0) {
                 $valuesObservation['nelm'] = NULL;
             }
-            if ($valuesObservation['nelmHD'] == 0) {
+            if (($valuesObservation['nelmHD'] ?? null) === '' || ($valuesObservation['nelmHD'] ?? null) == 0) {
                 $valuesObservation['nelmHD'] = NULL;
             }
 
@@ -352,7 +377,13 @@ class ObservationPresenter extends BasePresenter {
              * @description Tento cyklus vypočítává správné hodnoty sqm pro tabulku sqm.
              */
             foreach ($valuesSqm as $sqm) {
+                $arraylinear = [];
                 $sqm['id_observation'] = $observation->id;
+                foreach (['value2', 'value3', 'value4', 'value5'] as $valueKey) {
+                    if (($sqm[$valueKey] ?? null) === '') {
+                        $sqm[$valueKey] = NULL;
+                    }
+                }
                 $array = [$sqm['value1'], $sqm['value2'], $sqm['value3'], $sqm['value4'], $sqm['value5']];
                 foreach ($array as $sqms) {
                     if ($sqms > 0) {
@@ -374,7 +405,7 @@ class ObservationPresenter extends BasePresenter {
                     unset($sqm['heightspec']);
                 }
 
-                $this->database->table('sqm')->where('id_observation', $observationId)->insert($sqm);
+                $this->database->table('sqm')->where('id_observation', $observation->id)->insert($sqm);
             }
 
             /**
@@ -398,7 +429,7 @@ class ObservationPresenter extends BasePresenter {
             $valuesPhotos = $values['photos'];
             if ($valuesPhotos['addphotos'] == TRUE) {
                 foreach ($valuesPhotos as $key => $arraypi) {
-                    if ($key !== 'addphotos') {
+                    if ($key !== 'addphotos' && empty($arraypi['remove'])) {
                         $photoarray = array();
                         $photo = $arraypi['photo'];
                         $photoarray['info'] = $arraypi['info'];
@@ -409,7 +440,7 @@ class ObservationPresenter extends BasePresenter {
                             $photoarray['location_id'] = $observation->location->id;
                             $this->database->table('photos')->insert($photoarray);
                             //nahraje data do tabulky, ukladá se name, info a 2 id
-                            $path = $this->context->parameters['wwwDir'] . '/images/photos/' . $observation->id . $filename;
+                            $path = WWW_DIR . '/images/photos/' . $observation->id . $filename;
                             $fotka = $photo->toImage();
                             $fotka->save($path);
                             //fotky nahrajeme na adresu www/images/photos
@@ -461,6 +492,13 @@ class ObservationPresenter extends BasePresenter {
             $this->redirect('Observation:show?observationId=' . $observationId);
         }
         $this->database->table('comments')->where('observation_id', $observationId)->delete();
+        $photos = $this->database->table('photos')->where('observation_id', $observationId)->fetchAll();
+        foreach ($photos as $photo) {
+            $path = WWW_DIR . '/images/photos/' . basename((string) $photo->photo);
+            if (is_file($path)) {
+                unlink($path);
+            }
+        }
         $this->database->table('photos')->where('observation_id', $observationId)->delete();
         $this->database->table('sqm')->where('id_observation', $observationId)->delete();
         $this->database->table('observations')->where('id', $observationId)->delete();
@@ -486,6 +524,11 @@ class ObservationPresenter extends BasePresenter {
             if (!$observation) {
                 $this->flashMessage('Nemáte oprávnění k editaci toho příspěvku.');
                 $this->redirect('Observation:show?observationId=' . $observationId);
+            }
+
+            $form = $this['observationForm'];
+            if ($form->isSubmitted()) {
+                return;
             }
 
             $location = $observation['location_id'];
@@ -517,10 +560,10 @@ class ObservationPresenter extends BasePresenter {
             }
 
 
-            $this['observationForm']['observation']->setDefaults($observation);
-            $this['observationForm']['locationid']->setValue($location);
-            $this['observationForm']['equipmentid']->setValue($equipment);
-            $this['observationForm']['sqm']->setDefaults($pole);
+            $form['observation']->setDefaults($observation);
+            $form['locationid']->setValue((string) $location);
+            $form['equipmentid']->setValue((string) $equipment);
+            $form['sqm']->setDefaults(array_values($pole));
         }
     }
 
@@ -543,7 +586,14 @@ class ObservationPresenter extends BasePresenter {
             $this->flashMessage('Nemáte oprávnění ke smazání této fotografie.');
             $this->redirect('Observation:show?observationId=' . $observationId);
         } else {
-            $this->database->table('photos')->where('id', $photoId)->delete();
+            $photo = $this->database->table('photos')->where('id', $photoId)->fetch();
+            if ($photo) {
+                $path = WWW_DIR . '/images/photos/' . basename((string) $photo->photo);
+                if (is_file($path)) {
+                    unlink($path);
+                }
+                $this->database->table('photos')->where('id', $photoId)->delete();
+            }
             $this->flashMessage('Fotografie byla vymazána.');
             $this->redirect('Observation:show?observationId=' . $observationId);
         }
@@ -555,7 +605,7 @@ class ObservationPresenter extends BasePresenter {
      * @memberOf ObservationPresenter. 
      */
     protected function createComponentCommentForm() {
-        $form = (new \CommentFormFactory())->create(); // vytvoří formulář ze složky app/forms
+        $form = (new \CommentFormFactory())->create($this->requireCurrentUserName()); // vytvoří formulář ze složky app/forms
         $form->onSuccess[] = array($this, 'commentFormSucceeded');
         return $form;
     }
@@ -569,10 +619,15 @@ class ObservationPresenter extends BasePresenter {
     public function commentFormSucceeded($form) {
         $values = $form->getValues();
         $observationId = $this->getParameter('observationId');
+        $observation = $this->database->table('observations')->get($observationId);
+        if (!$observation) {
+            $this->error('Pozorování nebylo nalezeno.');
+        }
 
         $this->database->table('comments')->insert(array(
             'observation_id' => $observationId,
-            'name' => $values->name,
+            'location_id' => $observation->location_id,
+            'name' => $this->requireCurrentUserName(),
             'content' => $values->content,
         ));
 

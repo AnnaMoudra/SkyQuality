@@ -11,27 +11,23 @@ $configurator->enableDebugger(__DIR__ . '/../log');
 
 $configurator->setTempDirectory(__DIR__ . '/../temp');
 
-$configurator->createRobotLoader()
-	->addDirectory(__DIR__)
-	->addDirectory(__DIR__ . '/../vendor/kdyby')
-	->addDirectory(__DIR__ . '/../vendor/ajax')
-	->addDirectory(__DIR__ . '/../vendor/others')
-	->addDirectory(__DIR__ . '/../vendor/nextras')
-	->addDirectory(__DIR__ . '/../vendor/olicek')
-	//->addDirectory(__DIR__ . '/../vendor/charts')
-	//->addDirectory(__DIR__ . '/../vendor/twbs')
-	//->addDirectory(__DIR__ . '/../vendor/highroller/highroller/src')
-	->addDirectory(__DIR__ . '/../vendor/mesour')
-	->addDirectory(__DIR__ . '/../vendor/radekdostal')
+	$configurator->createRobotLoader()
+		->addDirectory(__DIR__)
+		->addDirectory(__DIR__ . '/../vendor/kdyby')
+		->addDirectory(__DIR__ . '/../vendor/mesour')
 	->register();
 
 $configurator->addConfig(__DIR__ . '/config/config.neon');
-$configurator->addConfig(__DIR__ . '/config/config.local.neon');
 $configurator->addConfig(__DIR__ . '/config/config.product.neon');
+$dockerConfig = __DIR__ . '/config/config.docker.neon';
+if (getenv('SKYQUALITY_DOCKER') === '1' && is_file($dockerConfig)) {
+	$configurator->addConfig($dockerConfig);
+}
+$localConfig = __DIR__ . '/config/config.local.neon';
+if (is_file($localConfig)) {
+	$configurator->addConfig($localConfig);
+}
 
 $container = $configurator->createContainer();
 
 return $container;
-
-
-

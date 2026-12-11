@@ -7,7 +7,7 @@
             <a n:href="edit $observation->id" class="
     button">Editovat pozorování</a> &nbsp;
             <a n:href="delete $observation->id" class="
-    button">Smazat pozorování</a>
+    button" onclick="return confirm('Opravdu chcete toto pozorování smazat?');">Smazat pozorování</a>
         {/if}
     </div>
     <div class="cistic">
@@ -40,7 +40,7 @@
             <div class="container">
                 <div class="row">
                     <div class="col col--first">Popis počasí</div>
-                    <div class="col col--second">{$observation->weather}</div>
+                    <div class="col col--second">{$observation->weather|replaceRE:'/\\r\\n|\\r|\\n/', "\n"|breaklines}</div>
                 </div>
             </div>
         {/if}
@@ -54,8 +54,8 @@
             <div class="row">
                 <div class="col col--first">Detaily měření</div>
                 <div class="col col--second">
-                    {foreach $sqm as $sqm}
-                        <div><strong>{$sqm->valueavg|number:2}</strong> • výška: {$sqm->height}°{if $sqm->height != '90'}, azimut: {$sqm->azimute}°{/if} • [{$sqm->value1|number:2}{if $sqm->value2} – {$sqm->value2|number:2}{/if}{if $sqm->value3} – {$sqm->value3|number:2}{/if}{if $sqm->value4} – {$sqm->value4|number:2}{/if}{if $sqm->value5} – {$sqm->value5|number:2}{/if}] <span class="smallnote">[mag/arsec<sup>2</sup>]</span>
+                    {foreach $sqm as $measurement}
+                        <div><strong>{$measurement->valueavg|number:2}</strong> • výška: {$measurement->height}°{if $measurement->height != '90'}, azimut: {$measurement->azimute}°{/if} • [{$measurement->value1|number:2}{if $measurement->value2} – {$measurement->value2|number:2}{/if}{if $measurement->value3} – {$measurement->value3|number:2}{/if}{if $measurement->value4} – {$measurement->value4|number:2}{/if}{if $measurement->value5} – {$measurement->value5|number:2}{/if}] <span class="smallnote">[mag/arsec<sup>2</sup>]</span>
                         </div>
 
                     {/foreach}
@@ -64,7 +64,7 @@
             {if $observation->bortle}
                 <div class="row">
                     <div class="col col--first">Bortle</div>
-                    <div class="col col--second"><span class="large-bold">{$observation->bortle}{if $observation->bortlespec}{$observation->bortlespec|replace:'horší':'−'|replace:'lepší':'+'}{/if}</span></div>
+                    <div class="col col--second"><span class="large-bold">{$observation->bortle}{if $observation->bortlespec}{$observation->bortlespec|replace: 'horší', '−'|replace: 'lepší', '+'}{/if}</span></div>
                 </div> 
             {/if}
             {if $observation->nelm}
@@ -76,20 +76,19 @@
             {if $observation->transparency != 0}
                 <div class="row">
                     <div class="col col--first">Průzračnost</div>
-                    <div class="col col--second">{$observation->transparency|replace:6:'Neobvyklé podmínky',
-                        5:'Velmi špatná',4:'Špatná',3:'Průměrná',2:'Dobrá',1:'Vynikající'}</div>
+                    <div class="col col--second">{$observation->transparency|replace: '6', 'Neobvyklé podmínky'|replace: '5', 'Velmi špatná'|replace: '4', 'Špatná'|replace: '3', 'Průměrná'|replace: '2', 'Dobrá'|replace: '1', 'Vynikající'}</div>
                 </div>
             {/if}
             {if $observation->disturbance}
                 <div class="row">
                     <div class="col col--first">Rušení</div>
-                    <div class="col col--second">{$observation->disturbance}</div>
+                    <div class="col col--second">{$observation->disturbance|replaceRE:'/\\r\\n|\\r|\\n/', "\n"|breaklines}</div>
                 </div>
             {/if}
             {if $observation->info}
                 <div class="row">
                     <div class="col col--first">Popis</div>
-                    <div class="col col--second">{$observation->info}</div>
+                    <div class="col col--second">{$observation->info|replaceRE:'/\\r\\n|\\r|\\n/', "\n"|breaklines}</div>
                 </div>
             {/if}
             <div class="row">
@@ -113,11 +112,11 @@
         </script>
         {/block}
 
-        {if $observation->related('photos')->count('*') > 0}
+        {if count($imgl) > 0}
 	        <h3 class="h3">Fotky</h3>
 	        <div class="container photos" align="center">
             <div class="row--photos">
-            {for $i = 0; $i < $phosel->count('*'); $i++}
+            {for $i = 0; $i < count($imgl); $i++}
               <div class="col--photos">
                 <a class="fancybox" rel="group" 
                    href='{$imgl[$i]['fotky']|dataStream}' 
@@ -127,7 +126,8 @@
                   </div>
                 </a>
                 {if $user->id == $observation->user_id} 
-                  <a href="{link Observation:erasePhoto $imgl[$i]['id'], $observation->id}">Smazat</a>
+                  <a href="{link Observation:erasePhoto $imgl[$i]['id'], $observation->id}"
+                     onclick="return confirm('Opravdu chcete tuto fotografii smazat?');">Smazat</a>
                 {/if}
               </div>
           	{/for}
@@ -153,9 +153,12 @@
 
 
     <div class="comments">
-        <h3>Vložte komentář</h3>
-
-        <div class="comments__form">{control commentForm}</div>
+        {if $user->loggedIn}
+            <h3>Vložte komentář</h3>
+            <div class="comments__form">{control commentForm}</div>
+        {else}
+            <p><a n:href="Sign:in">Přihlaste se</a>, chcete-li vložit komentář.</p>
+        {/if}
 
         {foreach $comments as $comment}
             <div class="comment">
@@ -166,7 +169,7 @@
                     {$comment->created_at|date:'d.m.Y — H:i'}
                 </span>
                 </p>
-                <div class="comment__content">{$comment->content}</div>
+                <div class="comment__content">{$comment->content|replaceRE:'/\\r\\n|\\r|\\n/', "\n"|breaklines}</div>
             </div>
         {/foreach}
 

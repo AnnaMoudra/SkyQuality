@@ -1,5 +1,12 @@
 www/images/*
 app/config/*
+!app/config/config.docker.neon
+
+# Local development files and generated dependencies
+/.idea/
+/temp/
+/vendor/
+/log/
 
 
 
@@ -32,6 +39,8 @@ app/config/*
 *.log
 *.sql
 *.sqlite
+!database/migrations/
+!database/migrations/*.sql
 
 # OS generated files #
 ######################

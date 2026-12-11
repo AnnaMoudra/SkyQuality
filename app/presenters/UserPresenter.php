@@ -13,8 +13,7 @@ use Nette,
 use Nette\Utils\Validators;
 use Nette\Application\UI\Form;
 use Nette\Mail\Message;
-use Nette\Mail\SendmailMailer;
-use Nette\Utils\Strings;
+use Nette\Mail\Mailer;
 use Nette\Utils\Html;
 use Nette\Forms\IControl;
 
@@ -26,13 +25,15 @@ class UserPresenter extends BasePresenter {
 
     /** @var \App\Model\UserManager */
     private $userManager;
+    private $mailer;
 
     /**
      * @description Vytváří spojení s modelem UserManager.
      * @param Služba definovaná v config.neon
      */
-    function __construct(\App\Model\UserManager $userManager) {
+    function __construct(\App\Model\UserManager $userManager, Mailer $mailer) {
         $this->userManager = $userManager;
+        $this->mailer = $mailer;
     }
 
     /**
@@ -42,6 +43,7 @@ class UserPresenter extends BasePresenter {
      */
     protected function createComponentRegisterForm() {
         $form = new Nette\Application\UI\Form;
+        $form->addProtection('Platnost formuláře vypršela, odešlete ho prosím znovu.');
         $form->addText('username', 'Uživatelské jméno')
                 ->setRequired('Zadejte vaše uživatelské jméno.')
                 ->setOption('description', Html::el('img')
@@ -80,10 +82,10 @@ class UserPresenter extends BasePresenter {
 
 
 
-        $form->addHidden('linkhash', Strings::random(10));
+        $form->addHidden('linkhash', bin2hex(random_bytes(5)));
         $form->addSubmit('send', 'Registrovat')
                 ->setAttribute('id', 'registersubmit');
-        $form->onSuccess[] = $this->registerFormSucceeded;
+        $form->onSuccess[] = [$this, 'registerFormSucceeded'];
         return $form;
     }
 
@@ -109,8 +111,7 @@ class UserPresenter extends BasePresenter {
         $message->setHtmlBody($template);
 
         $this->userManager->add($values->username, $values->password1, $values->email, $values->name, $values->linkhash); //zadá údaje do databáze
-        $mailer = new SendmailMailer;
-        $mailer->send($message);
+        $this->mailer->send($message);
 
         $this->flashMessage('Byli jste úspěšně zaregistrováni. Na zadanou emailovou adresu Vám přijde odkaz k aktivaci účtu.', 'success');
         $this->redirect('Homepage:');

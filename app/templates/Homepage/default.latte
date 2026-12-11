@@ -38,7 +38,7 @@
         <tbody class="table__body">
             <div n:foreach="$tabobservation as $observation">
                 <tr class="table__row" onclick="window.location.href={link Observation:show $observation->id}">
-                    <td>{$observation->date|date:'d. m. Y —;H:i'|replace:';':"\xc2\xa0"}</td>
+                    <td>{$observation->date|date:'d. m. Y —;H:i'|replace: ';', "\xc2\xa0"}</td>
                     <td>{$observation->location['name']}</td>
                     <td class="table__brightness">{$observation->sqmavg|number:2}</td>                   
                     <td>{$observation->observer}</td>  
@@ -88,10 +88,14 @@
         </span>
         •
         <span class="comment__obs">
-            <a n:href="Observation:show $comment->observation->id">Měření z lokality <strong>{$comment->observation->location->name}</strong></a>
+            {if $comment->observation_id}
+                <a n:href="Observation:show $comment->observation->id">Měření z lokality <strong>{$comment->observation->location->name}</strong></a>
+            {else}
+                <a n:href="Location:show $comment->location->id">Lokalita <strong>{$comment->location->name}</strong></a>
+            {/if}
         </span>
       </p>
-      <div class="comment__content">{$comment->content}</div>
+      <div class="comment__content">{$comment->content|replaceRE:'/\\r\\n|\\r|\\n/', "\n"|breaklines}</div>
     </div>
   {/foreach}
 </div> 

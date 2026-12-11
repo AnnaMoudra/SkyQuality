@@ -7,7 +7,7 @@ use Nette,
 use Exception;
 use Nette\Security\Permission;
 use Nette\Forms\Form;
-use Nette\Image;
+use Nette\Utils\Image;
 use Mesour\DataGrid,
     Mesour\DataGrid\Grid,
     Mesour\DataGrid\Extensions\Pager,
@@ -64,9 +64,12 @@ class LocationPresenter extends BasePresenter {
         }
 
         $this->template->location = $location;
-        $this->template->comments = $location->related('comment')->order('created_at');
+        $this->template->comments = $location->related('comment')
+                ->select('comments.*, observation.date AS observation_date, observation.observer AS observation_observer')
+                ->order('created_at');
         $phosel = $this->database->table('photos')->where('location.id', $locationId);
         $this->template->phosel = $phosel;
+        $img = [];
         $username = $this->database->table('users')
                         ->where('id', $location->user_id)->fetch('name');
         $this->template->username = $username->name;
@@ -75,17 +78,22 @@ class LocationPresenter extends BasePresenter {
 
         if ($phosel->count() > 0) {
             foreach ($phosel as $photos) {
-                
-                $img[] = array(
-                    'fotky' => Image::fromFile('http://skyquality.cz/www/images/photos/' . $photos->photo)->resize(600, NULL),
-                    'popisky' => ($photos->info)
+                $path = WWW_DIR . '/images/photos/' . basename((string) $photos->photo);
+                if (!is_file($path)) {
+                    continue;
+                }
+
+                try {
+                    $img[] = array(
+                        'fotky' => Image::fromFile($path)->resize(600, NULL),
+                        'popisky' => ($photos->info)
                     );
+                } catch (Nette\Utils\UnknownImageFileException) {
+                    continue;
+                }
             }
-            $this->template->img = $img;
-            
-                    
-            //$this->template->popis = $popis;
         }
+        $this->template->img = $img;
 
         //Počítá průměrné hodnoty SQM a Bortle
         $observation = $this->database->table('observations')
@@ -154,7 +162,7 @@ class LocationPresenter extends BasePresenter {
         $grid->setLocale('cs');
         $grid->setDataSource($source);
         $grid->addDate('date', 'Datum a čas (UTC)')
-                ->setFormat('d. m. Y —&\nb\sp;H:i')
+                ->setFormat('d. m. Y — H:i')
                 ->setOrdering(TRUE);
         $grid->addNumber('sqmavg', 'Jas')->setDecimals(2)->setAttribute('class', 'data-grid__sqm');
         $grid->addText('observer', 'Pozorovatel');
@@ -199,7 +207,7 @@ class LocationPresenter extends BasePresenter {
         if ($selection->count('*') > 10) {
             $grid->enablePager(10);
         }
-        $grid->enableExport($this->context->parameters['wwwDir'] . '/../temp/cache');
+                        $grid->enableExport(WWW_DIR . '/../temp/cache');
         $actions = $grid->addActions('');
         $actions->addButton()
                 ->setType('btn-primary')
@@ -219,7 +227,7 @@ class LocationPresenter extends BasePresenter {
      * @return form CommentForm
      */
     protected function createComponentCommentForm() {
-        $form = (new \CommentFormFactory())->create(); //formulář je ve složce app/forms
+        $form = (new \CommentFormFactory())->create($this->requireCurrentUserName()); //formulář je ve složce app/forms
         $form->onSuccess[] = array($this, 'commentFormSucceeded');
         return $form;
     }
@@ -233,10 +241,14 @@ class LocationPresenter extends BasePresenter {
     public function commentFormSucceeded($form) {
         $values = $form->getValues();
         $locationId = $this->getParameter('locationId');
+        $location = $this->database->table('location')->get($locationId);
+        if (!$location) {
+            $this->error('Lokalita nebyla nalezena.');
+        }
 
         $this->database->table('comments')->insert(array(
             'location_id' => $locationId,
-            'name' => $values->name,
+            'name' => $this->requireCurrentUserName(),
             'content' => $values->content,
         ));
 

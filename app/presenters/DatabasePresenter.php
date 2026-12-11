@@ -90,7 +90,7 @@ class DatabasePresenter extends BasePresenter {
 
         $grid->setDefaultOrder('id', 'DESC');
         $grid->addDate('date', 'Datum a čas (UTC)')
-             ->setFormat('d. m. Y —&\nb\sp;H:i');
+             ->setFormat('d. m. Y — H:i');
         $grid->addText('name', 'Lokalita');
         $grid->addNumber('sqmavg', 'Jas')
              ->setDecimals(2)
@@ -144,7 +144,7 @@ class DatabasePresenter extends BasePresenter {
         ))); 
 
         $grid->enablePager(20);
-        $grid->enableExport($this->context->parameters['wwwDir'] . '/../temp/cache');
+                        $grid->enableExport(WWW_DIR . '/../temp/cache');
         return $grid;
     }
 
@@ -158,6 +158,7 @@ class DatabasePresenter extends BasePresenter {
 
     protected function createComponentObsFilter() {
         $form = new Form;
+        $form->addProtection('Platnost formuláře vypršela, odešlete ho prosím znovu.');
         $form->addText('date_time', 'Datum a čas');
         $form->addText('location', 'Lokalita');
         $form->addText('sqmavg_lt', 'Jas <');
@@ -242,7 +243,7 @@ class DatabasePresenter extends BasePresenter {
         )));
 
         $grid->enablePager(20);
-        $grid->enableExport($this->context->parameters['wwwDir'] . '/../temp/cache');
+                        $grid->enableExport(WWW_DIR . '/../temp/cache');
         return $grid;
     }
 

@@ -14,6 +14,9 @@
     <h2>Nové měření</h2>
         <h3>Základní informace</h3>
         {form observationForm}
+            <ul class="errors" n:if="$form->hasErrors()">
+                <li n:foreach="$form->errors as $error">{$error}</li>
+            </ul>
             {formContainer observation}
                 <table>                    
                     <tr class="required">
@@ -94,11 +97,11 @@
             <div class="observation__sqm">
                 <p>Pět vstupních polí naměřené jasy oblohy představuje prostor pro až pět po sobě provedených měření v daném směru – provedení více měření přispívá k větší přesnosti dat. Výsledná, v přehledu a na mapách prezentovaná hodnota, bude automaticky určena jejich průměrnou hodnotou. Pro zadání sady dalších měření provedených z dané lokality v ten samý čas (ale v jiném směru či výšce) klikněte na odkaz další měření.</p>
 
-                <div n:foreach="$form['sqm']->containers as $id => $sqm" class="sqm__measurement"> 
-                    <div class="sqm__values"><span class="required"><label>Naměřené jasy oblohy [mag/arcsec²]</label>{input sqm-$id-value1}</span>{input sqm-$id-value2}{input sqm-$id-value3}{input sqm-$id-value4}{input sqm-$id-value5}{if  $iterator->getCounter()>1}<span id="removeSqm">{$sqm['removeMultisqm']->control}</span>{/if}</div>
-                    <div class="sqm__height" class="required">{label sqm-$id-height /}{input sqm-$id-height}
-                        <span class="sqm__heightspec required" id="{$sqm->name}-heightspec">{input sqm-$id-heightspec}{$sqm['heightspec']->getOption('description')}</span>
-                        <span class="sqm__azimute" id="{$sqm->name}-azimute">{label sqm-$id-azimute /}{input sqm-$id-azimute}</span>
+                <div n:foreach="$form['sqm']->getContainers() as $id => $measurement" class="sqm__measurement">
+                    <div class="sqm__values"><span class="required"><label>Naměřené jasy oblohy [mag/arcsec²]</label>{input "sqm-$id-value1"}</span>{input "sqm-$id-value2"}{input "sqm-$id-value3"}{input "sqm-$id-value4"}{input "sqm-$id-value5"}{if  $iterator->getCounter()>1}<span id="removeSqm">{$measurement['removeMultisqm']->control}</span>{/if}</div>
+                    <div class="sqm__height" class="required">{label "sqm-$id-height" /}{input "sqm-$id-height"}
+                        <span class="sqm__heightspec required" id="{$measurement->name}-heightspec">{input "sqm-$id-heightspec"}{$measurement['heightspec']->getOption('description')}</span>
+                        <span class="sqm__azimute" id="{$measurement->name}-azimute">{label "sqm-$id-azimute" /}{input "sqm-$id-azimute"}</span>
                     </div>
                 </div> 
 
@@ -124,7 +127,7 @@
                         <table>
                             <tr id="newphoto1">
                                 <th>{label photo /}</th>
-                                <td>{input photo}</td>
+                                <td>{input photo} {input remove:}<button type="button" class="button photo-remove-button" data-photo-input="photo1">Odebrat fotografii</button></td>
                             </tr>
                             <tr id="newinfo1">
                                 <th>{label info /}</th>
@@ -136,7 +139,7 @@
                         <table>
                             <tr id="newphoto2">
                                 <th>{label photo /}</th>
-                                <td>{input photo}</td>
+                                <td>{input photo} {input remove:}<button type="button" class="button photo-remove-button" data-photo-input="photo2">Odebrat fotografii</button></td>
                             </tr>
                             <tr id="newinfo2">
                                 <th>{label info /}</th>
@@ -148,7 +151,7 @@
                         <table>
                             <tr id="newphoto3">
                                 <th>{label photo /}</th>
-                                <td>{input photo}</td>
+                                <td>{input photo} {input remove:}<button type="button" class="button photo-remove-button" data-photo-input="photo3">Odebrat fotografii</button></td>
                             </tr>
                             <tr id="newinfo3">
                                 <th>{label info /}</th>
@@ -160,7 +163,7 @@
                         <table>
                             <tr id="newphoto4">
                                 <th>{label photo /}</th>
-                                <td>{input photo}</td>
+                                <td>{input photo} {input remove:}<button type="button" class="button photo-remove-button" data-photo-input="photo4">Odebrat fotografii</button></td>
                             </tr>
                             <tr id="newinfo4">
                                 <th>{label info /}</th>
@@ -174,5 +177,27 @@
                 {input send}
             </div>
         {/form}
+        <script>
+            $(function() {
+                $('.photo-remove-button').each(function() {
+                    var button = $(this);
+                    var cell = button.closest('td');
+                    var fileInput = cell.find('input[type="file"]');
+                    var updateVisibility = function() {
+                        if (fileInput[0].files && fileInput[0].files.length > 0) {
+                            cell.find('.photo-remove-control').prop('checked', false);
+                        }
+                        button.toggle(!!fileInput[0].files && fileInput[0].files.length > 0);
+                    };
+                    fileInput.on('change', updateVisibility);
+                    button.on('click', function() {
+                        fileInput.val('');
+                        cell.find('.photo-remove-control').prop('checked', true);
+                        button.hide();
+                    });
+                    updateVisibility();
+                });
+            });
+        </script>
     </div>
 </div>

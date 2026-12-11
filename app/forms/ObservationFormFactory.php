@@ -6,16 +6,8 @@ use Nette\Forms\Container,
     Nette\Application\UI\Form,
     Nette\Database\Table\Selection,
     Nette\Forms\IControl;
-use Nextras\Forms\Controls;
 use Nette\Utils\Arrays;
 use Nette\Utils\Html;
-
-Container::extensionMethod('addDatePicker', function (Container $container, $name, $label = NULL) {
-    return $container[$name] = new Nextras\Forms\Controls\DatePicker($label);
-});
-Container::extensionMethod('addDateTimePicker', function (Container $container, $name, $label = NULL) {
-    return $container[$name] = new Nextras\Forms\Controls\DateTimePicker($label);
-});
 
 class ObservationFormFactory extends \Nette\Application\UI\Form {
 
@@ -41,6 +33,7 @@ class ObservationFormFactory extends \Nette\Application\UI\Form {
 
     public function create() {
         $form = new Form;
+        $form->addProtection('Platnost formuláře vypršela, odešlete ho prosím znovu.');
         // Příprava hodnot pro jednotlivá políčka
         // lokality
         $locationsarr = $this->database->table('location')->order('name ASC')->group('location.id')->having('COUNT(:observation.id) > 0')->fetchPairs('id', 'name');
@@ -61,7 +54,7 @@ class ObservationFormFactory extends \Nette\Application\UI\Form {
         // Zakladni info
         $form->addGroup('Základní informace');
         $observationContainer = $form->addContainer('observation');
-        $observationContainer->addDateTimePicker('date', 'Čas a datum měření (UTC)')
+        $observationContainer->addDateTime('date', 'Čas a datum měření (UTC)')
                 ->setRequired();
 
         $observationContainer->addText('observer', 'Pozorovatel')
@@ -194,14 +187,14 @@ class ObservationFormFactory extends \Nette\Application\UI\Form {
 
             $sqm->addSubmit("removeMultisqm", "Odebrat měření")
                     ->setAttribute('class', 'button')
-                    ->setValidationScope(FALSE)
+                    ->setValidationScope(null)
                     ->addRemoveOnClick();
         }, 1);
 
         //Přidat další SQM měření
         $multisqm->addSubmit('add', 'Další měření')
                 ->setAttribute('class', 'button')
-                ->setValidationScope(FALSE)
+                ->setValidationScope(null)
                 ->addCreateOnClick()
                 ->setOption('description', 'Nejprve vyplňte všechna povinná pole.');
 
@@ -230,7 +223,7 @@ class ObservationFormFactory extends \Nette\Application\UI\Form {
                         ->title('Vámi zvolené jméno zařízení'))
                 ->addConditionOn($form['equipmentid'], Form::EQUAL, 'new', 'Zadat nové zařízení')
                 ->setRequired();
-        $equipmentContainer->addSelect('type', 'Typ', array('SQM', 'SQM-L'))
+        $equipmentContainer->addSelect('type', 'Typ', array('SQM' => 'SQM', 'SQM-L' => 'SQM-L'))
                 ->setOption('id', 'equipment-type')
                 ->setOption('description', Html::el('img')
                         ->class('help')
@@ -335,6 +328,7 @@ class ObservationFormFactory extends \Nette\Application\UI\Form {
                 ->setOption('id', 'photo1')
                 ->setAttribute('class', 'button')
                 ->addConditionOn($photosContainer['addphotos'], Form::EQUAL, TRUE)
+                ->addConditionOn($photo1C->addCheckbox('remove', 'Odebrat fotografii')->setAttribute('class', 'photo-remove-control'), Form::NOT_EQUAL, TRUE)
                 ->addRule(Form::FILLED, 'Nahrajte soubor')
                 ->addRule(Form::IMAGE, 'Formát musí být jpg, jpeg, png nebo gif')
                 ->addCondition(Form::FILLED)
@@ -345,6 +339,7 @@ class ObservationFormFactory extends \Nette\Application\UI\Form {
                 ->setOption('id', 'photo2')
                 ->setAttribute('class', 'button')
                 ->addConditionOn($photosContainer['addphotos'], Form::EQUAL, TRUE)
+                ->addConditionOn($photo2C->addCheckbox('remove', 'Odebrat fotografii')->setAttribute('class', 'photo-remove-control'), Form::NOT_EQUAL, TRUE)
                 ->addCondition(Form::FILLED)
                 ->addRule(Form::IMAGE, 'Formát musí být jpg, jpeg, png nebo gif')
                 ->addCondition(Form::FILLED)
@@ -355,6 +350,7 @@ class ObservationFormFactory extends \Nette\Application\UI\Form {
                 ->setOption('id', 'photo3')
                 ->setAttribute('class', 'button')
                 ->addConditionOn($photosContainer['addphotos'], Form::EQUAL, TRUE)
+                ->addConditionOn($photo3C->addCheckbox('remove', 'Odebrat fotografii')->setAttribute('class', 'photo-remove-control'), Form::NOT_EQUAL, TRUE)
                 ->addCondition(Form::FILLED)
                 ->addRule(Form::IMAGE, 'Formát musí být jpg, jpeg, png nebo gif')
                 ->addCondition(Form::FILLED)
@@ -365,12 +361,24 @@ class ObservationFormFactory extends \Nette\Application\UI\Form {
                 ->setOption('id', 'photo4')
                 ->setAttribute('class', 'button')
                 ->addConditionOn($photosContainer['addphotos'], Form::EQUAL, TRUE)
+                ->addConditionOn($photo4C->addCheckbox('remove', 'Odebrat fotografii')->setAttribute('class', 'photo-remove-control'), Form::NOT_EQUAL, TRUE)
                 ->addCondition(Form::FILLED)
                 ->addRule(Form::IMAGE, 'Formát musí být jpg, jpeg, png nebo gif')
                 ->addCondition(Form::FILLED, TRUE)
                 ->toggle('newinfo4');
         $photo4C->addText('info', 'Popisek fotky')
                 ->setOption('id', 'info4');
+
+        // A file upload with a PHP-level error (for example, too large) has
+        // an automatic validation rule. Allow the user to discard that slot
+        // and submit the rest of the observation without replacing the file.
+        foreach ([$photo1C, $photo2C, $photo3C, $photo4C] as $photoContainer) {
+            $photoContainer->onValidate[] = static function (Container $container): void {
+                if ($container['remove']->getValue()) {
+                    $container['photo']->cleanErrors();
+                }
+            };
+        }
 
         $form->setCurrentGroup(NULL);
 
