@@ -74,9 +74,9 @@ class PasswordPresenter extends BasePresenter {
                 ->update(array('newpass' => $values->newpass)); //zadá řetězec uživateli do sloupce newpass
 
         $message = new Message;      //vytvoří email
-        $message->setFrom('SkyQuality <admin@skyquality.cz>')
-                ->addTo($values->email);
-        //->addBcc('anna.moudra@gmail.com');
+        $message->setFrom('noreply@svetelneznecisteni.cz', 'Sky Quality')
+            ->addTo($values->email)
+            ->addReplyTo('info@skyquality.cz');
 
         $template = $this->createTemplate();
         $template->setFile(__DIR__ . '/../templates/emails/changePassword.latte'); //vytvoří zprávu z příslušné šablony v templates/emails

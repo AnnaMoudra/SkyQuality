@@ -132,27 +132,27 @@ class ObservationFormFactory extends \Nette\Application\UI\Form {
                     ->setOption('description', '[mag/arcsec²]')
                     ->setOption('class', 'sqmvalues')
                     ->addRule(Form::FLOAT, 'Hodnoty musí být čísla: např 18.21 či 21.3')
-                    ->addRule(Form::RANGE, 'Vyplňte hodnoty v rozsahu 15.00-24.00', array(15, 24));
+                    ->addRule(Form::RANGE, 'Vyplňte hodnoty v rozsahu 15.50-22.50', array(15.5, 22.5));
             $sqm->addText('value2', 'SQM')
                     ->setOption('class', 'sqmvalues')
                     ->addCondition(Form::FILLED)
                     ->addRule(Form::FLOAT, 'Hodnoty musí být čísla: např 18.21 či 21.3')
-                    ->addRule(Form::RANGE, 'Vyplňte hodnoty v rozsahu 15.00-24.00', array(15, 24));
+                    ->addRule(Form::RANGE, 'Vyplňte hodnoty v rozsahu 15.50-22.50', array(15.5, 22.5));
             $sqm->addText('value3', 'SQM')
                     ->setOption('class', 'sqmvalues')
                     ->addCondition(Form::FILLED)
                     ->addRule(Form::FLOAT, 'Hodnoty musí být čísla: např 18.21 či 21.3')
-                    ->addRule(Form::RANGE, 'Vyplňte hodnoty v rozsahu 15.00-24.00', array(15, 24));
+                    ->addRule(Form::RANGE, 'Vyplňte hodnoty v rozsahu 15.50-22.50', array(15.5, 22.5));
             $sqm->addText('value4', 'SQM')
                     ->setOption('class', 'sqmvalues')
                     ->addCondition(Form::FILLED)
                     ->addRule(Form::FLOAT, 'Hodnoty musí být čísla: např 18.21 či 21.3')
-                    ->addRule(Form::RANGE, 'Vyplňte hodnoty v rozsahu 15.00-24.00', array(15, 24));
+                    ->addRule(Form::RANGE, 'Vyplňte hodnoty v rozsahu 15.50-22.50', array(15.5, 22.5));
             $sqm->addText('value5', 'SQM')
                     ->setOption('class', 'sqmvalues')
                     ->addCondition(Form::FILLED)
                     ->addRule(Form::FLOAT, 'Hodnoty musí být čísla: např 18.21 či 21.3')
-                    ->addRule(Form::RANGE, 'Vyplňte hodnoty v rozsahu 15.00-24.00', array(15, 24));
+                    ->addRule(Form::RANGE, 'Vyplňte hodnoty v rozsahu 15.50-22.50', array(15.5, 22.5));
             // Azimut 
             $azimut = array(
                 0 => 'sever',

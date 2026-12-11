@@ -5,130 +5,100 @@
 <head>
     <meta name="viewport" content="initial-scale=1.0, user-scalable=no">
     <meta charset="utf-8">
-    <script src="//maps.googleapis.com/maps/api/js?key=AIzaSyC0gXdbHCXCIaW93lEhmZ-DFdXbw7zeAus&amp;v=3.exp&amp;callback=initMap"></script>
     <script>
-        function initialize() {
-            var bounds = new google.maps.LatLngBounds();
-            var myLatlng = new google.maps.LatLng(49.6, 15.4);
-            var mapOptions = {
-                zoom: 7,
-                center: myLatlng
+    function initialize() {
+        var bounds = new google.maps.LatLngBounds();
+        var myLatlng = new google.maps.LatLng(49.6, 15.4);
+        var mapOptions = {
+            zoom: 7,
+            center: myLatlng
+        };
+
+        var map = new google.maps.Map(document.getElementById('map-canvas'), mapOptions);
+        var latitude = {$latitude};
+        var longitude = {$longitude};
+        var name = {$name};
+        var altitude = {$altitude};
+        var info = {$info};
+        var id = {$id};
+        var sqmloc = {$sqmloc};
+        var basePath = {$basePath};
+
+        var markers = [];
+        var infoWindowContent = [];
+
+
+        var markerIcon = function (color) {
+            return {
+                url: basePath + '/images/markers/circle_' + color + '.png',
+                size: new google.maps.Size(15, 15),
+                origin: new google.maps.Point(0, 0),
+                anchor: new google.maps.Point(7, 7)
             };
+        };
 
-            //display map on the page
-            var map = new google.maps.Map(document.getElementById('map-canvas'), mapOptions);
-            var latitude = {$latitude};
-            var longitude = {$longitude};
-            var name = {$name};
-            var altitude = {$altitude};
-            var info = {$info};
-            var id = {$id};
-            var sqmloc = {$sqmloc};
-            var basePath = {$basePath};
-            //add markers
-            var markers = [];
-            var infoWindowContent = [];
-
-            for (var i = 0; i < name.length; i++) {
-                markers[i] = [name[i], latitude[i], longitude[i], sqmloc[i]['hodnota']];
-                infoWindowContent[i] = [
-                    '<div class="info_content">'
-                            + '<h3>' + name[i] + '</h3>'
-                            + '<h3>' + Number(sqmloc[i]['hodnota'].toFixed(2)) + ' MSA</h3>'
-                            + '<p>Nadmořská výška: ' + altitude[i] + ' m n.m.</p>'
-                            + '<p>' + info[i] + '</p>'
-                            + '<p><a href="http://skyquality.cz/location/show?locationId=' + id[i] + '">Odkaz na náhled lokality</a></p>'
-                            + '</div>'
-                ];
-            }
-
-
-            var infoWindow = new google.maps.InfoWindow(), marker, i;
-
-            //place markers on the map 
-
-            for (var i = 0; i < markers.length; i++) {
-                var position = new google.maps.LatLng(markers[i][1], markers[i][2]);
-                bounds.extend(position);
-
-                if (markers[i][3] < 18) {
-                    var image = {
-                        url: basePath + '/images/markers/circle_red.png',
-                        origin: new google.maps.Point(0, 0),
-                        anchor: new google.maps.Point(7, 7)
-                    };
-                }
-                else if (markers[i][3] >= 18 && markers[i][3] < 19) {
-                    var image = {
-                        url: basePath + '/images/markers/circle_yellow.png',
-                        origin: new google.maps.Point(0, 0),
-                        anchor: new google.maps.Point(7, 7)
-                    };
-                }
-                else if (markers[i][3] >= 19 && markers[i][3] < 20) {
-                    var image = {
-                        url: basePath + '/images/markers/circle_green.png',
-                        origin: new google.maps.Point(0, 0),
-                        anchor: new google.maps.Point(7, 7)
-                    };
-                }
-                else if (markers[i][3] >= 20 && markers[i][3] < 20.5) {
-                    var image = {
-                        url: basePath + '/images/markers/circle_turqoise.png',
-                        origin: new google.maps.Point(0, 0),
-                        anchor: new google.maps.Point(7, 7)
-                    };
-                }
-                else if (markers[i][3] >= 20.5 && markers[i][3] < 21) {
-                    var image = {
-                        url: basePath + '/images/markers/circle_lightblue2.png',
-                        origin: new google.maps.Point(0, 0),
-                        anchor: new google.maps.Point(7, 7)
-                    };
-                }
-                else if (markers[i][3] >= 21 && markers[i][3] < 21.5) {
-                    var image = {
-                        url: basePath + '/images/markers/circle_darkblue2.png',
-                        origin: new google.maps.Point(0, 0),
-                        anchor: new google.maps.Point(7, 7)
-                    };
-                }
-                else if (markers[i][3] >= 21.5 && markers[i][3] <= 22) {
-                    var image = {
-                        url: basePath + '/images/markers/circle_black.png',
-                        origin: new google.maps.Point(0, 0),
-                        anchor: new google.maps.Point(7, 7)
-                    };
-                }
-                marker = new google.maps.Marker({
-                    position: position,
-                    map: map,
-                    title: markers[i][0],
-                    icon: image,
-                    origin: new google.maps.Point(0, 0),
-                    anchor: new google.maps.Point(7, 7)
-                });
-                google.maps.event.addListener(marker, 'click', (function(marker, i) {
-                    return function() {
-                        infoWindow.setContent(infoWindowContent[i][0]);
-                        infoWindow.open(map, marker);
-                    };
-                })
-                        (marker, i));
-            }
-
-            map.fitBounds(49.5, 15.3);
+        for (var i = 0; i < name.length; i++) {
+            markers[i] = [name[i], latitude[i], longitude[i], sqmloc[i]['hodnota']];
+            infoWindowContent[i] = [
+                '<div class="info_content">'
+                    + '<h3>' + name[i] + '</h3>'
+                    + '<h3>' + Number(sqmloc[i]['hodnota'].toFixed(2)) + ' MSA</h3>'
+                    + '<p>Nadmořská výška: ' + altitude[i] + ' m n.m.</p>'
+                    + '<p>' + info[i] + '</p>'
+                    + '<p><a href="http://skyquality.cz/location/show?locationId=' + id[i] + '">Zobrazit detail lokality</a></p>'
+                    + '</div>'
+            ];
         }
 
+        var infoWindow = new google.maps.InfoWindow(), marker, i;
 
-        google.maps.event.addDomListener(window, 'load', initialize);
+        for (var i = 0; i < markers.length; i++) {
+            var position = new google.maps.LatLng(markers[i][1], markers[i][2]);
+            bounds.extend(position);
 
-    </script>
+            var h = markers[i][3];
+            var color =
+                h < 18 ? 'red' :
+                h < 19 ? 'yellow' :
+                h < 20 ? 'green' :
+                h < 20.5 ? 'turqoise' :
+                h < 21 ? 'lightblue2' :
+                h < 21.5 ? 'darkblue2' :
+                'black';
+
+            marker = new google.maps.Marker({
+                position: position,
+                map: map,
+                title: markers[i][0],
+                icon: markerIcon(color)
+            });
+            google.maps.event.addListener(marker, 'click', (function (marker, i) {
+                return function () {
+                    infoWindow.setContent(infoWindowContent[i][0]);
+                    infoWindow.open(map, marker);
+                };
+            })(marker, i));
+        }
+
+        if (markers.length > 1) {
+            map.fitBounds(bounds);
+            google.maps.event.addListenerOnce(map, 'idle', function () {
+                if (map.getZoom() < 7) {
+                    map.setZoom(7);
+                    map.setCenter(myLatlng); 
+                }
+            });
+        } else if (markers.length === 1) {
+            map.setCenter(new google.maps.LatLng(markers[0][1], markers[0][2]));
+            map.setZoom(13);
+        }
+    }
+</script>
+<script src="//maps.googleapis.com/maps/api/js?key=AIzaSyC0gXdbHCXCIaW93lEhmZ-DFdXbw7zeAus&amp;v=weekly&amp;loading=async&amp;callback=initialize" defer></script>
 </head>
 
 
 <body>
-    {* Vykreslení mapy *}
     <div id="map-canvas"></div>
     <div  class="map__legend">
         <span class="map__legend__item"><img src="{$basePath}/images/markers/circle_red.png" alt="Průměrný jas na lokalitě je < 18.0 MSA"/>< 18</span>

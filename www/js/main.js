@@ -11,7 +11,15 @@ $(function () {
     };
 
     var initScroller = function () {
-        $('#left-menu').scrollTop($('#left-menu').find('.active').closest('.nav-sidebar').position().top - 20);
+        var $active = $('#left-menu').find('.active').first();
+        if (!$active.length) {
+            return;
+        }
+        var $sidebar = $active.closest('.nav-sidebar');
+        if (!$sidebar.length || !$sidebar.position()) {
+            return;
+        }
+        $('#left-menu').scrollTop($sidebar.position().top - 20);
     };
     initScroller();
     $(window).on('resize', function () {

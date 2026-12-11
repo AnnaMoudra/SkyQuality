@@ -99,9 +99,9 @@ class UserPresenter extends BasePresenter {
         $values = $form->getValues();
 
         $message = new Message;
-        $message->setFrom('SkyQuality <admin@skyquality.cz>')
-                ->addTo($values->email);
-        //->addBcc('anna.moudra@gmail.com');
+        $message->setFrom('noreply@svetelneznecisteni.cz', 'Sky Quality')
+                ->addTo($values->email)
+                ->addReplyTo('info@skyquality.cz');
 
         $template = $this->createTemplate();
         $template->setFile(__DIR__ . '/../templates/emails/activateRegistration.latte'); //vybere příslušnou šablonu pro odeslání
