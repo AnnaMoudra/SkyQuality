@@ -45,6 +45,7 @@ class ObservationFormFactory extends \Nette\Application\UI\Form {
         $equipment = [];
         $equipment['new'] = 'Zadat nové zařízení';
         Arrays::insertAfter($equipment, 'new', $equipmentarr);
+        $equipType = array('SQM' => 'SQM', 'SQM-L' => 'SQM-L');
         // Zeměpisná poloha
         $latitude = array('N' => 'severní šířky', 'S' => 'jižní šířky');
         $longitude = array('E' => 'východní délky', 'W' => 'západní délky');
